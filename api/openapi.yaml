@@ -1,0 +1,463 @@
+openapi: 3.1.0
+info:
+  title: 🚀 Galactic Crew Management API
+  description: Starfleet Personnel Database API for managing galactic crew members across the universe
+  version: 2.0.0
+  contact:
+    name: Starfleet Command
+    url: https://starfleet.space
+    email: command@starfleet.space
+servers:
+  - url: http://localhost:8080
+    description: Starship Development Server - Alpha Station
+
+paths:
+  /health:
+    get:
+      summary: Starship systems health check
+      description: Checks if all starship systems are operational
+      tags:
+        - Systems
+      responses:
+        "200":
+          description: Starship systems operational
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "operational"
+                  message:
+                    type: string
+                    example: "🚀 Starship systems operational"
+                  systems:
+                    type: object
+                    properties:
+                      database:
+                        type: string
+                        example: "online"
+                      engines:
+                        type: string
+                        example: "nominal"
+                      shields:
+                        type: string
+                        example: "active"
+
+  /api/crew:
+    get:
+      summary: Retrieve all active crew members
+      description: Get complete roster of active crew members from starfleet database
+      tags:
+        - Crew Operations
+      responses:
+        "200":
+          description: Active crew members retrieved from starship database
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CrewMember"
+                  count:
+                    type: integer
+                    example: 15
+                  status:
+                    type: string
+                    example: "Active crew members retrieved from starship database"
+
+    post:
+      summary: Recruit new crew member
+      description: Enlist a new crew member into the starfleet database
+      tags:
+        - Crew Operations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCrewRequest"
+      responses:
+        "201":
+          description: Crew member successfully recruited into starfleet
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/CrewMember"
+                  message:
+                    type: string
+                    example: "Crew member successfully recruited into starfleet"
+                  status:
+                    type: string
+                    example: "Welcome to the crew, Captain Neil Armstrong"
+        "400":
+          description: Invalid recruitment data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Crew member already enlisted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: System malfunction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/crew/{id}:
+    get:
+      summary: Retrieve crew member personnel file
+      description: Get detailed personnel file for specific crew member
+      tags:
+        - Crew Operations
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Crew member ID
+      responses:
+        "200":
+          description: Crew member file retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/CrewMember"
+                  status:
+                    type: string
+                    example: "Crew member file retrieved successfully"
+        "404":
+          description: Crew member not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: System malfunction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    put:
+      summary: Update personnel file
+      description: Update crew member personnel records
+      tags:
+        - Crew Operations
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Crew member ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCrewRequest"
+      responses:
+        "200":
+          description: Personnel file updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/CrewMember"
+                  message:
+                    type: string
+                    example: "Personnel file updated successfully"
+                  status:
+                    type: string
+                    example: "Captain Neil Armstrong - file synchronized"
+        "400":
+          description: Invalid personnel update data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Crew member not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Comm ID already registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: System malfunction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    delete:
+      summary: Discharge crew member
+      description: Remove crew member from active duty
+      tags:
+        - Crew Operations
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Crew member ID
+      responses:
+        "200":
+          description: Crew member discharged from service successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Crew member discharged from service successfully"
+                  status:
+                    type: string
+                    example: "Personnel file removed from starfleet database"
+        "404":
+          description: Crew member not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: System malfunction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    CrewMember:
+      type: object
+      description: Starfleet crew member personnel record
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+          description: Unique crew member identifier
+        name:
+          type: string
+          example: "Captain Neil Armstrong"
+          description: Full name and title
+        comm_id:
+          type: string
+          format: email
+          example: "neil.armstrong@starfleet.space"
+          description: Communications ID
+        rank:
+          type: string
+          example: "Captain"
+          description: Military rank
+          enum:
+            - Cadet
+            - Ensign
+            - Lieutenant
+            - Junior Officer
+            - Navigation Officer
+            - Communications Officer
+            - Security Officer
+            - Tactical Specialist
+            - Engineer
+            - Systems Engineer
+            - Chief Engineer
+            - Science Officer
+            - Chief Science Officer
+            - Research Specialist
+            - Medical Officer
+            - Chief Medical Officer
+            - Pilot
+            - Trainee Pilot
+            - Flight Commander
+            - Operations Chief
+            - Communications Chief
+            - Commander
+            - Captain
+        ship:
+          type: string
+          example: "USS Discovery"
+          description: Assigned starship
+          enum:
+            - USS Discovery
+            - USS Enterprise
+            - USS Voyager
+            - USS Atlantis
+            - USS Columbia
+            - USS Challenger
+            - USS Endeavour
+            - USS Defiant
+            - USS Intrepid
+            - USS Excelsior
+            - USS Constitution
+            - USS Reliant
+        sector:
+          type: string
+          example: "Alpha-7"
+          description: Current operational sector
+          enum:
+            - Alpha-1
+            - Alpha-2
+            - Alpha-3
+            - Alpha-4
+            - Alpha-5
+            - Alpha-6
+            - Alpha-7
+            - Beta-1
+            - Beta-2
+            - Beta-3
+            - Beta-4
+            - Beta-5
+            - Gamma-1
+            - Gamma-2
+            - Gamma-3
+            - Gamma-4
+            - Delta-1
+            - Delta-2
+            - Delta-3
+            - Delta-4
+            - Delta-5
+            - Epsilon-1
+            - Epsilon-2
+            - Epsilon-3
+            - Zeta-1
+            - Zeta-2
+            - Zeta-3
+            - Zeta-4
+        enlisted:
+          type: string
+          format: date-time
+          example: "2023-08-15T10:30:00Z"
+          description: Enlistment date
+        updated:
+          type: string
+          format: date-time
+          example: "2023-08-15T10:30:00Z"
+          description: Last personnel file update
+      required:
+        - id
+        - name
+        - comm_id
+        - rank
+        - ship
+        - sector
+        - enlisted
+        - updated
+
+    CreateCrewRequest:
+      type: object
+      description: Request to recruit new crew member
+      properties:
+        name:
+          type: string
+          example: "Captain Neil Armstrong"
+          minLength: 1
+          description: Full name and title
+        comm_id:
+          type: string
+          format: email
+          example: "neil.armstrong@starfleet.space"
+          description: Communications ID
+        rank:
+          type: string
+          example: "Captain"
+          description: Military rank
+        ship:
+          type: string
+          example: "USS Discovery"
+          description: Ship assignment
+        sector:
+          type: string
+          example: "Alpha-7"
+          description: Operational sector
+      required:
+        - name
+        - comm_id
+        - rank
+        - ship
+        - sector
+
+    UpdateCrewRequest:
+      type: object
+      description: Request to update crew member personnel file
+      properties:
+        name:
+          type: string
+          example: "Captain Neil Armstrong"
+          minLength: 1
+          description: Full name and title
+        comm_id:
+          type: string
+          format: email
+          example: "neil.armstrong@starfleet.space"
+          description: Communications ID
+        rank:
+          type: string
+          example: "Captain"
+          description: Military rank
+        ship:
+          type: string
+          example: "USS Discovery"
+          description: Ship assignment
+        sector:
+          type: string
+          example: "Alpha-7"
+          description: Operational sector
+      required:
+        - name
+        - comm_id
+        - rank
+        - ship
+        - sector
+
+    ErrorResponse:
+      type: object
+      description: Error response from starfleet systems
+      properties:
+        error:
+          type: string
+          example: "Crew member not found"
+          description: Error classification
+        message:
+          type: string
+          example: "The requested crew member does not exist in our database"
+          description: Detailed error description
+      required:
+        - error
+        - message
+
+tags:
+  - name: Systems
+    description: Starship system monitoring operations
+  - name: Crew Operations
+    description: Galactic crew member management operations
