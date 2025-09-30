@@ -65,16 +65,31 @@ This document includes notes for each section (1-8) of the core requirements.
 
 
 ### What I used AI for
-- TBD
+- Created a contract testing framework that validates API responses against OpenAPI schema
+- Implemented a schema validator utility that can validate both requests and responses
+- Created comprehensive contract tests for all API endpoints
+- Added middleware for real-time API validation during development
+- Updated Makefile with contract testing targets
 
 ### Prompts / Seeds I gave
-- TBD
+- Asked for implementation of API & Contract Testing following a minimalist MVP approach
+- Provided the requirements from README.md which included validating payloads and status codes
+- Emphasized the need to account for idempotency and safe retries
 
 ### How I verified the AI output
-- [] TBD
+- [x] Checked that all imports and package references were valid for Go
+- [x] Verified that the OpenAPI schema validator implementation uses a proper library (kin-openapi)
+- [x] Made sure tests cover all API endpoints defined in the OpenAPI spec
+- [x] Confirmed validation of both happy paths and error cases
+- [x] Validated that tests specifically check for idempotent operations
 
 ### Notes / Edits I made
-- TBD
+- Added comprehensive contract testing that validates API responses against OpenAPI schemas
+- Implemented middleware that can validate API responses in real-time during development
+- Created proper test cases for all endpoints including health check and CRUD operations
+- Added specific test cases for idempotent operations (DELETE should be idempotent)
+- Updated the Makefile to support contract testing as a separate target
+- Documentation in README.md for the contract testing approach
 
 ## Section: 4. E2E Harness (Playwright)
 

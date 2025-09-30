@@ -48,6 +48,15 @@ test-backend:
 	@echo "Running Go tests..."
 	cd backend && go test ./... -v
 
+test-contract:
+	@echo "Running contract tests..."
+	@echo "Installing contract test dependencies if needed..."
+	cd backend && bash scripts/install_contract_deps.sh
+	cd backend && go test ./internal/contract -v
+
+test-backend-all: test-backend test-contract
+	@echo "All backend tests completed"
+
 test-frontend:
 	@echo "Running React tests..."
 	cd frontend && npm test
