@@ -269,3 +269,106 @@ type testCrewData struct {
 	ship   string
 	sector string
 }
+
+func TestGetAllCrew(t *testing.T) {
+	// Define test cases
+	testCases := []struct {
+		name        string
+		initialCrew []testCrewData // Pre-populated crew members
+		expectCount int            // Expected number of crew members
+	}{
+		{
+			name:        "Empty store returns empty slice",
+			initialCrew: []testCrewData{},
+			expectCount: 0,
+		},
+		{
+			name: "Store with one crew member returns one member",
+			initialCrew: []testCrewData{
+				{
+					name:   "Test Name",
+					commID: "test.email@starfleet.space",
+					rank:   "Lieutenant",
+					ship:   "USS Test",
+					sector: "Test-1",
+				},
+			},
+			expectCount: 1,
+		},
+		{
+			name: "Store with multiple crew members returns all members",
+			initialCrew: []testCrewData{
+				{
+					name:   "Test 1",
+					commID: "test1@starfleet.space",
+					rank:   "Ensign",
+					ship:   "USS Test",
+					sector: "Alpha-1",
+				},
+				{
+					name:   "Test 2",
+					commID: "test2@starfleet.space",
+					rank:   "Commander",
+					ship:   "USS Test",
+					sector: "Alpha-2",
+				},
+				{
+					name:   "Test 3",
+					commID: "test3@starfleet.space",
+					rank:   "Captain",
+					ship:   "USS Test",
+					sector: "Alpha-3",
+				},
+			},
+			expectCount: 3,
+		},
+	}
+
+	// Run test cases
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			// Create a fresh store for each test case
+			store := datastore.NewStore()
+
+			// Clear initial data
+			initialCrew := store.GetAllCrew()
+			for _, crew := range initialCrew {
+				err := store.DeleteCrew(crew.ID)
+				require.NoError(t, err)
+			}
+
+			// Add test crew members
+			for _, crewData := range tc.initialCrew {
+				_, err := store.CreateCrew(
+					crewData.name,
+					crewData.commID,
+					crewData.rank,
+					crewData.ship,
+					crewData.sector,
+				)
+				require.NoError(t, err)
+			}
+
+			// Execute the function under test
+			result := store.GetAllCrew()
+
+			// Verify results
+			require.NotNil(t, result)
+			require.Len(t, result, tc.expectCount)
+
+			// If expected count > 0, verify each crew member has expected fields
+			if tc.expectCount > 0 {
+				// Create a map of comm IDs to verify all expected crew members are present
+				commIDMap := make(map[string]bool)
+				for _, crew := range tc.initialCrew {
+					commIDMap[crew.commID] = true
+				}
+
+				// Check each returned crew member
+				for _, crew := range result {
+					require.Contains(t, commIDMap, crew.CommID)
+				}
+			}
+		})
+	}
+}
