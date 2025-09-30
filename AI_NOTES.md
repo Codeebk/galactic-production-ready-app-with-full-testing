@@ -33,16 +33,33 @@ This document includes notes for each section (1-8) of the core requirements.
 
 
 ### What I used AI for
-- TBD
+- This is where I implemented the use of an AI agent in my editor running Claude Sonnet 3.7. This actually did a lot of the heavy lifting with creating test files, boiler plates, and even formatting and writing the tests that I requested. Having never written tests for a Go backend this proved very useful because I did not have to learn any new syntax. I just used my knowledge of the general way unit tests work.
 
 ### Prompts / Seeds I gave
-- TBD
+- Initial prompt surveying the entire repo structure and requesting implementation of a comprehensive test suite following my ADR guidelines (exact prompt availible upon request)
+- Follow-up prompts to fix issues with the tests like hanging tests and package declarations
+- To avoid monkey patching in favor of dependency injection, asked for a replacement. 
+- Requested help with Go-specific test patterns like table tests and httptest for API endpoint validation
 
 ### How I verified the AI output
-- [] TBD
+- [x] manually reviewed and accepted all changes proposed by agent in all files
+- [x] ran tests locally using the make targets to ensure they passed and were deterministic
+- [x] verified test coverage reached acceptable levels across models, datastore, and handlers
+- [x] checked that tests ran without flakiness using race detection
+- [x] ensured no test logic was leaking into production code
 
 ### Notes / Edits I made
-- TBD
+- Made a significant architectural improvement to the models/user.go file by introducing a Clock interface. This change was necessary because the original code had direct time.Now() calls embedded in business logic, making deterministic testing impossible.
+- The Clock abstraction follows the dependency injection pattern, allowing us to swap the default system clock with a fixed test clock during tests while maintaining the same behavior in production.
+- This pattern is a standard approach for testing time-dependent code in Go and provides several benefits:
+  1. Tests become deterministic and reliable (same input = same output)
+  2. No need for unsafe runtime assembly patching via monkey patching libraries
+  3. The code is more explicit about its dependencies
+  4. The tests are more maintainable and less brittle across Go version updates
+- The changes maintain backward compatibility - all existing code continues to work exactly as before, but now with improved testability
+- Added comprehensive test coverage for all key components: models (100%), datastore (100%), and handlers (72%)
+- Fixed RealClock implementation to use value receiver instead of pointer receiver for consistency
+- Added tests for GetAllCrew method to ensure complete coverage of the datastore
 
 ## Section: 3. API & Contract Testing
 
