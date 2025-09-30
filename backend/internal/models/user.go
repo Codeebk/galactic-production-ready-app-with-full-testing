@@ -7,14 +7,14 @@ import (
 )
 
 type CrewMember struct {
-	ID        string    `json:"id" binding:"required"`
-	Name      string    `json:"name" binding:"required"`
-	CommID    string    `json:"comm_id" binding:"required,email"`
-	Rank      string    `json:"rank" binding:"required"`
-	Ship      string    `json:"ship" binding:"required"`
-	Sector    string    `json:"sector" binding:"required"`
-	Enlisted  time.Time `json:"enlisted"`
-	Updated   time.Time `json:"updated"`
+	ID       string    `json:"id" binding:"required"`
+	Name     string    `json:"name" binding:"required"`
+	CommID   string    `json:"comm_id" binding:"required,email"`
+	Rank     string    `json:"rank" binding:"required"`
+	Ship     string    `json:"ship" binding:"required"`
+	Sector   string    `json:"sector" binding:"required"`
+	Enlisted time.Time `json:"enlisted"`
+	Updated  time.Time `json:"updated"`
 }
 
 type CreateCrewRequest struct {
@@ -34,7 +34,7 @@ type UpdateCrewRequest struct {
 }
 
 func NewCrewMember(name, commID, rank, ship, sector string) *CrewMember {
-	now := time.Now()
+	now := DefaultClock.Now()
 	return &CrewMember{
 		ID:       uuid.New().String(),
 		Name:     name,
@@ -53,5 +53,5 @@ func (c *CrewMember) Update(name, commID, rank, ship, sector string) {
 	c.Rank = rank
 	c.Ship = ship
 	c.Sector = sector
-	c.Updated = time.Now()
+	c.Updated = DefaultClock.Now()
 }

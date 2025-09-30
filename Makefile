@@ -46,11 +46,19 @@ test: test-backend test-frontend
 
 test-backend:
 	@echo "Running Go tests..."
-	cd backend && go test ./...
+	cd backend && go test ./... -v
 
 test-frontend:
 	@echo "Running React tests..."
 	cd frontend && npm test
+
+cover-backend:
+	@echo "Running Go tests with coverage..."
+	cd backend && go test ./... -coverprofile=cover.out && go tool cover -func=cover.out | tee cover.txt
+
+race-backend:
+	@echo "Running Go tests with race detector..."
+	cd backend && go test ./... -race
 
 # Installation
 install-frontend:
