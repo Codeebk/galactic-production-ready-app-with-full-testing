@@ -1,12 +1,24 @@
-# API & Contract Testing
+````markdown
+# API Contract Testing
 
-This directory contains tests that validate API responses against the OpenAPI specification
-defined in `/api/openapi.yaml`.
+This directory contains the validation utility and tests that verify our API implementation conforms to the OpenAPI specification defined in `/api/openapi.yaml`.
 
 ## Overview
 
 Contract testing ensures that our API implementation matches the defined contract (OpenAPI spec).
-This helps detect breaking changes and ensures consistent API behavior.
+This helps detect breaking changes and ensures consistent API behavior between backend and frontend.
+
+## Project Structure
+
+The contract testing implementation is organized as follows:
+
+- **contract/**: Contains the core validation utility
+  - **validator.go**: Schema validator for validating responses against OpenAPI schema
+  - **middleware.go**: Optional middleware for runtime validation during development
+
+- **contracttest/**: Contains the actual test implementations
+  - **contract_test.go**: Main contract tests that verify endpoints against the OpenAPI schema
+  - **debug_test.go**: Simpler tests used for debugging and isolating issues
 
 ## Key Components
 
@@ -28,11 +40,19 @@ Or run all backend tests including contract tests:
 make test-backend-all
 ```
 
+For more verbose output:
+
+```bash
+cd backend
+go test -v ./internal/contracttest
+```
+
 ## Benefits
 
 - **Early Detection**: Catch contract violations before they reach production
 - **Documentation Consistency**: Ensure API behavior matches documentation
 - **Safe Refactoring**: Prevent accidental breaking changes during refactoring
+- **Scientific Debugging**: Isolate and fix issues methodically when tests fail
 
 ## Implementation Details
 
@@ -40,6 +60,33 @@ make test-backend-all
 - **Status Codes**: Validates correct status codes for all operations
 - **Response Structure**: Ensures response bodies match defined schemas
 - **Error Handling**: Verifies proper error responses for invalid inputs
+
+## Test Patterns
+
+1. **Setup & Validation**: Each test:
+   - Sets up a test router mimicking the real API
+   - Executes requests against endpoints
+   - Validates responses against the OpenAPI schema
+
+2. **Coverage Areas**:
+   - **Status Codes**: Verifies correct status codes for success and error cases
+   - **Response Structure**: Ensures response bodies match defined schemas
+   - **Error Responses**: Validates error responses have correct structure and fields
+   - **Idempotency**: Tests idempotent and non-idempotent behavior
+
+3. **Scientific Debugging Method**:
+   - `debug_test.go` uses a simplified approach for isolating issues
+   - Focus on one endpoint at a time when troubleshooting
+   - Verify schema conformance piece by piece
+
+## Adding New Tests
+
+When adding new API endpoints:
+
+1. First update the OpenAPI specification in `/api/openapi.yaml`
+2. Add test cases following the pattern in `contract_test.go`
+3. Ensure you test both success and error paths
+4. Verify schema validation passes
 
 ## Usage in Development
 

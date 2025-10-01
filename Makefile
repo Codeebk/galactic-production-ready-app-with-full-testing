@@ -42,17 +42,21 @@ dev:
 	@make -j2 run-backend run-frontend
 
 # Test commands
-test: test-backend test-frontend
+test: test-backend test-frontend test-contract
 
 test-backend:
 	@echo "Running Go tests..."
 	cd backend && go test ./... -v
 
 test-contract:
+	@echo "Running API contract tests..."
+	cd backend && go test ./internal/contracttest -v
+
+test-contract:
 	@echo "Running contract tests..."
 	@echo "Installing contract test dependencies if needed..."
 	cd backend && bash scripts/install_contract_deps.sh
-	cd backend && go test ./internal/contract -v
+	cd backend && go test ./internal/contracttest -v
 
 test-backend-all: test-backend test-contract
 	@echo "All backend tests completed"

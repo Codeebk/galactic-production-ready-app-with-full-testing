@@ -23,6 +23,12 @@ type SchemaValidator struct {
 	swagger *openapi3.T
 }
 
+// Router returns the OpenAPI router used by the validator
+// This is helpful for debugging and direct route access
+func (v *SchemaValidator) Router() routers.Router {
+	return v.router
+}
+
 // NewSchemaValidator creates a new validator from an OpenAPI spec file
 func NewSchemaValidator(specPath string) (*SchemaValidator, error) {
 	// Load the OpenAPI specification
@@ -120,9 +126,84 @@ func (v *SchemaValidator) ValidateResponse(req *http.Request, status int, body [
 	return nil
 }
 
+// ValidateResponseDirect validates a response directly without using a response recorder
+// This is useful for debugging and direct validation
+func (v *SchemaValidator) ValidateResponseDirect(
+	req *http.Request,
+	route *routers.Route,
+	pathParams map[string]string,
+	status int,
+	header http.Header,
+	body []byte,
+) error {
+	// Create the validation inputs
+	requestValidationInput := &openapi3filter.RequestValidationInput{
+		Request:    req,
+		PathParams: pathParams,
+		Route:      route,
+		Options: &openapi3filter.Options{
+			AuthenticationFunc: openapi3filter.NoopAuthenticationFunc,
+		},
+	}
+	
+	// Create the response validation input
+	responseValidationInput := &openapi3filter.ResponseValidationInput{
+		RequestValidationInput: requestValidationInput,
+		Status:                status,
+		Header:                header,
+		Options: &openapi3filter.Options{
+			ExcludeRequestBody:    true,
+			ExcludeResponseBody:   false,
+			IncludeResponseStatus: true,
+			MultiError:            true,
+			AuthenticationFunc:    openapi3filter.NoopAuthenticationFunc,
+		},
+	}
+	
+	// Set the response body
+	if len(body) > 0 {
+		responseValidationInput.SetBodyBytes(body)
+	}
+	
+	// Validate the response
+	err := openapi3filter.ValidateResponse(req.Context(), responseValidationInput)
+	if err != nil {
+		return fmt.Errorf("response validation failed: %w", err)
+	}
+	
+	return nil
+}
+
 // ValidateGinResponse is a utility to validate a Gin test response
 func (v *SchemaValidator) ValidateGinResponse(w *httptest.ResponseRecorder, req *http.Request) error {
-	return v.ValidateResponse(req, w.Code, w.Body.Bytes())
+	// Find the route for this request
+	route, pathParams, err := v.router.FindRoute(req)
+	if err != nil {
+		return fmt.Errorf("route not found: %w", err)
+	}
+	
+	// Create header with Content-Type for validation
+	header := make(http.Header)
+	
+	// Copy headers from the recorder
+	for k, v := range w.Header() {
+		header[k] = v
+	}
+	
+	// Ensure Content-Type is set to application/json if not already set
+	if header.Get("Content-Type") == "" {
+		header.Set("Content-Type", "application/json")
+	}
+	
+	// Use the direct validation method
+	return v.ValidateResponseDirect(
+		req,
+		route,
+		pathParams,
+		w.Code,
+		header,
+		w.Body.Bytes(),
+	)
 }
 
 // SetupContractValidationMiddleware returns a Gin middleware that validates requests and responses
@@ -235,7 +316,7 @@ func ValidateJSONAgainstSchema(schema *openapi3.SchemaRef, data interface{}) err
 		return fmt.Errorf("failed to unmarshal JSON: %w", err)
 	}
 	
-	err = schema.Value.VisitJSON(jsonData, openapi3.VisitStatusRequiredError)
+	err = schema.Value.VisitJSON(jsonData)
 	if err != nil {
 		return fmt.Errorf("schema validation failed: %w", err)
 	}

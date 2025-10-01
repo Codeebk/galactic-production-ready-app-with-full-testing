@@ -65,31 +65,37 @@ This document includes notes for each section (1-8) of the core requirements.
 
 
 ### What I used AI for
-- Created a contract testing framework that validates API responses against OpenAPI schema
-- Implemented a schema validator utility that can validate both requests and responses
-- Created comprehensive contract tests for all API endpoints
-- Added middleware for real-time API validation during development
-- Updated Makefile with contract testing targets
+- Created a contract testing framework that validates API responses against the OpenAPI specification
+- Designed a reusable schema validator utility using kin-openapi library to validate HTTP responses
+- Implemented comprehensive contract tests covering all API endpoints with proper status code validation
+- Fixed critical issues with error response formats and idempotent operations
+- Reorganized contract testing code into a more maintainable structure with separate packages
+- Created clear, junior-developer-friendly documentation explaining contract testing concepts
 
 ### Prompts / Seeds I gave
-- Asked for implementation of API & Contract Testing following a minimalist MVP approach
-- Provided the requirements from README.md which included validating payloads and status codes
-- Emphasized the need to account for idempotency and safe retries
+- Prompted for implementation of contract testing that validates against the `/api/openapi.yaml` schema
+- Specified that tests should check for correct HTTP status codes (200/201/204/400/404/409) as defined in the ADR
+- Requested specific test coverage for idempotency (DELETE should return 204 on first call, 404 on subsequent calls)
+- Asked for help fixing corrupted contract test file that had syntax errors
+- Requested guidance on best practices for thread-safe handling of deleted IDs for idempotency testing
 
 ### How I verified the AI output
-- [x] Checked that all imports and package references were valid for Go
-- [x] Verified that the OpenAPI schema validator implementation uses a proper library (kin-openapi)
-- [x] Made sure tests cover all API endpoints defined in the OpenAPI spec
-- [x] Confirmed validation of both happy paths and error cases
-- [x] Validated that tests specifically check for idempotent operations
+- [x] Fixed corrupted contract_test.go file and validated syntax with `go vet`
+- [x] Ran tests to ensure they pass consistently with `make test-contract`
+- [x] Verified that all API endpoints from the OpenAPI spec are properly tested
+- [x] Confirmed error responses include required "error" field in the JSON response
+- [x] Tested idempotent operations by executing DELETE requests multiple times
+- [x] Checked that schema validation correctly handles different response types
+- [x] Validated thread safety of the deleted IDs tracking with `-race` flag
 
-### Notes / Edits I made
-- Added comprehensive contract testing that validates API responses against OpenAPI schemas
-- Implemented middleware that can validate API responses in real-time during development
-- Created proper test cases for all endpoints including health check and CRUD operations
-- Added specific test cases for idempotent operations (DELETE should be idempotent)
-- Updated the Makefile to support contract testing as a separate target
-- Documentation in README.md for the contract testing approach
+### Notes / Edits I made to AI prompts/outputs
+- Requested changes to improve error handling with consistent error response format
+- Adjusted prompt to ensure proper thread-safe handling of deleted IDs using a mutex
+- Modified AI output to separate contract test logic from the validator utility
+- Consolidated documentation to avoid redundancy between READMEs and other docs
+- Refined example prompts to better clarify the idempotency requirements for DELETE operations
+- Requested clearer explanations in the documentation to make it more accessible to junior engineers
+- Considered using Pact for consumer-driven contract testing but opted for OpenAPI schema validation as it better fit our single-team project structure and provided sufficient validation against our API specification
 
 ## Section: 4. E2E Harness (Playwright)
 
