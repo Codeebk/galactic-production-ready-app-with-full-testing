@@ -121,7 +121,13 @@ This document includes notes for each section (1-8) of the core requirements.
 - [x] Ran tests and confirmed they connect to the application successfully
 - [x] **Verified ALL 8 tests pass completely (100% pass rate)**
 - [x] Reviewed test structure follows best practices (semantic locators, explicit waits, unique IDs)
-- [x] Confirmed failure artifacts are generated (screenshots, videos) for debugging
+- [x] **Manually triggered test failure to verify artifact generation:**
+  - Intentionally broke assertion in crew.create.spec.ts (expected wrong text)
+  - Confirmed test failed with clear error message showing expected vs actual
+  - Verified failure artifacts were generated: screenshot (365KB), video (331KB), error-context.md (27KB)
+  - Reviewed HTML report showing visual playback and DOM snapshot at failure
+  - Reverted changes and confirmed tests return to 100% pass rate
+  - **Result:** Failure debugging workflow validated - artifacts provide actionable debugging info
 - [x] Tested that tests use proper baseURL configuration from environment
 - [x] Validated webServer configuration automatically starts backend and frontend
 - [x] Verified complete CRUD lifecycle: CREATE → READ → UPDATE → DELETE all working
