@@ -1,0 +1,31 @@
+# Playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/
+
+# Go
+*.test
+*.out
+cover.out
+cover.txt
+coverage.out
+*_coverage.out
+backend/bin/
+
+# Node/Frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.env
+.env.local
