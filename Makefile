@@ -5,13 +5,16 @@
 # Default target
 help:
 	@echo "Available commands:"
-	@echo "  build           Build both backend and frontend"
-	@echo "  run-backend     Start the Go backend server"
-	@echo "  run-frontend    Start the React frontend dev server"
-	@echo "  dev             Run both backend and frontend concurrently"
-	@echo "  test            Run tests for both backend and frontend"
-	@echo "  clean           Clean build artifacts"
-	@echo "  install-frontend Install frontend dependencies"
+	@echo "  build              Build both backend and frontend"
+	@echo "  run-backend        Start the Go backend server"
+	@echo "  run-frontend       Start the React frontend dev server"
+	@echo "  dev                Run both backend and frontend concurrently"
+	@echo "  test               Run all tests (backend, frontend, contract)"
+	@echo "  test-e2e           Run E2E tests with Playwright"
+	@echo "  test-e2e-ui        Open Playwright UI for interactive testing"
+	@echo "  playwright-report  View Playwright HTML report"
+	@echo "  clean              Clean build artifacts"
+	@echo "  install-frontend   Install frontend dependencies"
 
 # Build commands
 build: build-backend build-frontend
@@ -61,6 +64,27 @@ test-frontend:
 	@echo "Running React tests..."
 	cd frontend && npm test
 
+test-e2e:
+	@echo "Running E2E tests with Playwright..."
+	@echo "Make sure backend and frontend are running (run 'make dev' in another terminal)"
+	BASE_URL=http://localhost:5173 npm run test:e2e
+
+test-e2e-headed:
+	@echo "Running E2E tests in headed mode (visible browser)..."
+	BASE_URL=http://localhost:5173 npm run test:e2e:headed
+
+test-e2e-ui:
+	@echo "Opening Playwright UI for interactive testing..."
+	BASE_URL=http://localhost:5173 npm run test:e2e:ui
+
+test-e2e-debug:
+	@echo "Running E2E tests in debug mode..."
+	BASE_URL=http://localhost:5173 npm run test:e2e:debug
+
+playwright-report:
+	@echo "Opening Playwright HTML report..."
+	npm run playwright:report
+
 cover-backend:
 	@echo "Running Go tests with coverage..."
 	cd backend && go test ./... -coverprofile=cover.out && go tool cover -func=cover.out | tee cover.txt
@@ -68,6 +92,28 @@ cover-backend:
 race-backend:
 	@echo "Running Go tests with race detector..."
 	cd backend && go test ./... -race
+
+# E2E Tests
+test-e2e:
+	@echo "Running Playwright E2E tests..."
+	@echo "Note: This will automatically start backend and frontend servers"
+	BASE_URL=http://localhost:5173 npx playwright test
+
+test-e2e-headed:
+	@echo "Running Playwright E2E tests in headed mode (visible browser)..."
+	BASE_URL=http://localhost:5173 npx playwright test --headed
+
+test-e2e-ui:
+	@echo "Opening Playwright UI for interactive testing..."
+	BASE_URL=http://localhost:5173 npx playwright test --ui
+
+test-e2e-debug:
+	@echo "Running Playwright tests in debug mode..."
+	BASE_URL=http://localhost:5173 npx playwright test --debug
+
+playwright-report:
+	@echo "Opening Playwright HTML report..."
+	npx playwright show-report
 
 # Installation
 install-frontend:

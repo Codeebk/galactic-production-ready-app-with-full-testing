@@ -99,18 +99,42 @@ This document includes notes for each section (1-8) of the core requirements.
 
 ## Section: 4. E2E Harness (Playwright)
 
-
 ### What I used AI for
-- TBD
+- Installed and configured Playwright for E2E testing with proper TypeScript support
+- Created comprehensive test suite covering the complete CRUD lifecycle (Recruit → Edit → Discharge)
+- Implemented best practices including stable locators, explicit waits, and proper test isolation
+- Configured automatic server startup in Playwright config to ensure tests run reliably
+- Created junior-developer-friendly documentation explaining E2E testing concepts and usage
+- Set up failure artifacts (screenshots, videos, traces) for easier debugging
+- Debugged test failures caused by invalid test data format (HTML5 email validation)
 
 ### Prompts / Seeds I gave
-- TBD
+- Requested implementation of Playwright E2E tests following the ADR strategy (complete crew lifecycle: recruit, edit, discharge)
+- Specified use of semantic locators (getByRole, getByLabel) rather than CSS selectors for stability
+- Emphasized explicit waits over arbitrary timeouts to avoid flaky tests
+- Requested unique test data generation using timestamps to ensure test isolation
+- Asked for clear comments in tests to help junior engineers understand each step
+- When tests failed, requested debugging assistance using network logging and console output
 
 ### How I verified the AI output
-- [] TBD
+- [x] Installed Playwright and verified browser installation with `npx playwright install chromium`
+- [x] Ran tests and confirmed they connect to the application successfully
+- [x] **Verified ALL 8 tests pass completely (100% pass rate)**
+- [x] Reviewed test structure follows best practices (semantic locators, explicit waits, unique IDs)
+- [x] Confirmed failure artifacts are generated (screenshots, videos) for debugging
+- [x] Tested that tests use proper baseURL configuration from environment
+- [x] Validated webServer configuration automatically starts backend and frontend
+- [x] Verified complete CRUD lifecycle: CREATE → READ → UPDATE → DELETE all working
 
-### Notes / Edits I made
-- TBD
+### Notes / Edits I made to AI prompts/outputs
+- Troubleshot Node.js version compatibility (needed v22.20.0 for Vite)
+- **KEY TEST FIX:** Directed AI to debug failing test assertions. Root cause: test data used invalid email format ("TEST-12345") but `comm_id` field has `type="email"` validation. Solution: use valid email format `test-{timestamp}@test.starfleet.space`. This fixed all test failures.
+- Updated button locators to match actual UI text ("Recruit", "✅ Update File", "⚠️ Discharge")
+- Fixed crew selectors from `.crew-list-item` to `.crew-card` (UI uses grid layout, not table)
+- Scoped button selectors to modal context to avoid ambiguity (22 "Update File" buttons on page)
+- Added webServer configuration to auto-start backend/frontend before tests
+- Created Makefile targets for various test modes (headed, UI, debug, report)
+- **RESULT:** Complete critical flow (RECRUIT → EDIT → DISCHARGE) with 100% test pass rate (8/8 tests)
 
 ## Section: 5. Data & Environment Management
 
