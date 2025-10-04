@@ -1,10 +1,12 @@
 # User Management App Makefile
 
-.PHONY: help build run-backend run-frontend dev test clean install-frontend
+.PHONY: help build run-backend run-frontend dev test clean install-frontend setup reset
 
 # Default target
 help:
 	@echo "Available commands:"
+	@echo "  setup              Initial setup - install all dependencies and verify"
+	@echo "  reset              Clean all build artifacts and test data"
 	@echo "  build              Build both backend and frontend"
 	@echo "  run-backend        Start the Go backend server"
 	@echo "  run-frontend       Start the React frontend dev server"
@@ -15,6 +17,16 @@ help:
 	@echo "  playwright-report  View Playwright HTML report"
 	@echo "  clean              Clean build artifacts"
 	@echo "  install-frontend   Install frontend dependencies"
+
+# Setup and Environment Management
+setup:
+	@./scripts/setup.sh
+
+reset:
+	@./scripts/reset.sh
+
+reset-deep:
+	@./scripts/reset.sh --deep
 
 # Build commands
 build: build-backend build-frontend
@@ -63,27 +75,6 @@ test-backend-all: test-backend test-contract
 test-frontend:
 	@echo "Running React tests..."
 	cd frontend && npm test
-
-test-e2e:
-	@echo "Running E2E tests with Playwright..."
-	@echo "Make sure backend and frontend are running (run 'make dev' in another terminal)"
-	BASE_URL=http://localhost:5173 npm run test:e2e
-
-test-e2e-headed:
-	@echo "Running E2E tests in headed mode (visible browser)..."
-	BASE_URL=http://localhost:5173 npm run test:e2e:headed
-
-test-e2e-ui:
-	@echo "Opening Playwright UI for interactive testing..."
-	BASE_URL=http://localhost:5173 npm run test:e2e:ui
-
-test-e2e-debug:
-	@echo "Running E2E tests in debug mode..."
-	BASE_URL=http://localhost:5173 npm run test:e2e:debug
-
-playwright-report:
-	@echo "Opening Playwright HTML report..."
-	npm run playwright:report
 
 cover-backend:
 	@echo "Running Go tests with coverage..."

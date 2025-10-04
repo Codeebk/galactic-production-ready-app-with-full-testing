@@ -1,4 +1,0 @@
-mode: set
-my-app/internal/models/clock.go:14.36,16.2 1 1
-my-app/internal/models/user.go:36.73,48.2 2 1
-my-app/internal/models/user.go:50.70,57.2 6 1
