@@ -56,7 +56,7 @@ run-backend:
 
 run-frontend:
 	@echo "Starting React frontend dev server on port 5173..."
-	cd frontend && npm run dev
+	@bash -c 'source ~/.nvm/nvm.sh && nvm use && cd frontend && npm run dev'
 
 # Development - run both services concurrently
 dev:
