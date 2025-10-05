@@ -22,8 +22,8 @@ func NewCrewHandler(store *datastore.Store) *CrewHandler {
 func (h *CrewHandler) GetCrew(c *gin.Context) {
 	crew := h.store.GetAllCrew()
 	c.JSON(http.StatusOK, gin.H{
-		"data":  crew,
-		"count": len(crew),
+		"data":   crew,
+		"count":  len(crew),
 		"status": "Active crew members retrieved from starship database",
 	})
 }
@@ -49,7 +49,7 @@ func (h *CrewHandler) GetCrewMember(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"data": crewMember,
+		"data":   crewMember,
 		"status": "Crew member file retrieved successfully",
 	})
 }
