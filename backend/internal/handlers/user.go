@@ -1,12 +1,14 @@
 package handlers
 
 import (
+	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 
 	"my-app/internal/datastore"
 	"my-app/internal/models"
+	"my-app/pkg/middleware"
 )
 
 type CrewHandler struct {
@@ -63,9 +65,13 @@ func (h *CrewHandler) CreateCrewMember(c *gin.Context) {
 		return
 	}
 
+	requestID := middleware.GetRequestID(c)
+	log.Printf("[%s] Creating crew member: %s", requestID, req.CommID)
+
 	crewMember, err := h.store.CreateCrew(req.Name, req.CommID, req.Rank, req.Ship, req.Sector)
 	if err != nil {
 		if err == datastore.ErrCrewExists {
+			log.Printf("[%s] Crew member already exists: %s", requestID, req.CommID)
 			c.JSON(http.StatusConflict, gin.H{
 				"error":   "Crew member already enlisted",
 				"message": "A crew member with this comm ID already exists in the database",
@@ -73,6 +79,7 @@ func (h *CrewHandler) CreateCrewMember(c *gin.Context) {
 			return
 		}
 
+		log.Printf("[%s] ERROR: Failed to create crew member: %v", requestID, err)
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error":   "System malfunction",
 			"message": "Failed to recruit crew member into starfleet database",
@@ -80,6 +87,7 @@ func (h *CrewHandler) CreateCrewMember(c *gin.Context) {
 		return
 	}
 
+	log.Printf("[%s] Successfully created crew member: %s (ID: %s)", requestID, req.CommID, crewMember.ID)
 	c.JSON(http.StatusCreated, gin.H{
 		"data":    crewMember,
 		"message": "Crew member successfully recruited into starfleet",
@@ -133,6 +141,8 @@ func (h *CrewHandler) UpdateCrewMember(c *gin.Context) {
 
 func (h *CrewHandler) DeleteCrewMember(c *gin.Context) {
 	id := c.Param("id")
+	requestID := middleware.GetRequestID(c)
+	log.Printf("[%s] Deleting crew member: %s", requestID, id)
 
 	err := h.store.DeleteCrew(id)
 	if err != nil {

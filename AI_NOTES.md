@@ -24,9 +24,9 @@ This document includes notes for each section (1-8) of the core requirements.
 - [x] Mocks limited to unit/integration (MSW / Go `httptest`); E2E hits the real in-memory backend.
 
 ### Notes / Edits I made
-- Updated incorrect Playwright `baseURL`: **8080 → 5173** in config and examples.
-- Run flow: use **`make dev`** (or `make run-backend` + `make run-frontend`) before tests.
-- E2E command: `BASE_URL=http://localhost:5173 npx playwright test`.
+- **AI ERROR FIX:** AI initially suggested Playwright baseURL as `http://localhost:8080` (backend port). Corrected to `http://localhost:5173` (frontend port) since E2E tests interact with the UI, not the API directly.
+- **CLARIFICATION:** AI's run instructions were ambiguous. Specified explicit command sequence: `make dev` first, then run Playwright tests.
+- **REASONING:** Frontend serves the UI that Playwright automates, so tests must point to Vite dev server (5173), not Go API (8080).
 
 
 ## Section: 2. Backend (Go) Testing Mastery
@@ -49,17 +49,11 @@ This document includes notes for each section (1-8) of the core requirements.
 - [x] ensured no test logic was leaking into production code
 
 ### Notes / Edits I made
-- Made a significant architectural improvement to the models/user.go file by introducing a Clock interface. This change was necessary because the original code had direct time.Now() calls embedded in business logic, making deterministic testing impossible.
-- The Clock abstraction follows the dependency injection pattern, allowing us to swap the default system clock with a fixed test clock during tests while maintaining the same behavior in production.
-- This pattern is a standard approach for testing time-dependent code in Go and provides several benefits:
-  1. Tests become deterministic and reliable (same input = same output)
-  2. No need for unsafe runtime assembly patching via monkey patching libraries
-  3. The code is more explicit about its dependencies
-  4. The tests are more maintainable and less brittle across Go version updates
-- The changes maintain backward compatibility - all existing code continues to work exactly as before, but now with improved testability
-- Added comprehensive test coverage for all key components: models (100%), datastore (100%), and handlers (72%)
-- Fixed RealClock implementation to use value receiver instead of pointer receiver for consistency
-- Added tests for GetAllCrew method to ensure complete coverage of the datastore
+- **REJECTED AI APPROACH:** AI initially suggested using a monkey-patching library to mock `time.Now()` in tests. Rejected this as unsafe and brittle (breaks across Go versions).
+- **ALTERNATIVE IMPLEMENTED:** Introduced Clock interface with dependency injection instead. This is the idiomatic Go approach for time-dependent testing.
+- **REASONING:** Dependency injection is explicit, type-safe, and maintainable. Monkey patching is implicit runtime magic that can break unexpectedly.
+- **TRADE-OFF:** Required minimal production code changes (add Clock parameter to NewCrewMember), but gained deterministic testing without unsafe hacks.
+- **AI GUIDANCE FIX:** AI suggested pointer receiver for RealClock. Changed to value receiver for consistency with Go conventions (stateless implementations use value receivers).
 
 ## Section: 3. API & Contract Testing
 
@@ -88,14 +82,14 @@ This document includes notes for each section (1-8) of the core requirements.
 - [x] Checked that schema validation correctly handles different response types
 - [x] Validated thread safety of the deleted IDs tracking with `-race` flag
 
-### Notes / Edits I made to AI prompts/outputs
-- Requested changes to improve error handling with consistent error response format
-- Adjusted prompt to ensure proper thread-safe handling of deleted IDs using a mutex
-- Modified AI output to separate contract test logic from the validator utility
-- Consolidated documentation to avoid redundancy between READMEs and other docs
-- Refined example prompts to better clarify the idempotency requirements for DELETE operations
-- Requested clearer explanations in the documentation to improve accessibility
-- Considered using Pact for consumer-driven contract testing but opted for OpenAPI schema validation as it better fit our single-team project structure and provided sufficient validation against our API specification
+### Notes / Edits I made
+- **AI OMISSION:** AI didn't include error response validation. Added requirement that all error responses must have `"error"` field to match OpenAPI spec.
+- **RACE CONDITION FIX:** AI's initial idempotency tracking for DELETE wasn't thread-safe. Added mutex to prevent race conditions in concurrent tests.
+- **ARCHITECTURE DECISION:** Evaluated Pact for consumer-driven contracts vs OpenAPI validation. Chose OpenAPI because:
+  - Single-team project (no consumer/provider split)
+  - OpenAPI spec already exists and is source of truth
+  - Simpler tooling for this use case
+- **REASONING:** Pact is overkill for monorepo with single team. OpenAPI validation is sufficient and matches our existing workflow.
 
 ## Section: 4. E2E Harness (Playwright)
 
@@ -132,15 +126,12 @@ This document includes notes for each section (1-8) of the core requirements.
 - [x] Validated webServer configuration automatically starts backend and frontend
 - [x] Verified complete CRUD lifecycle: CREATE → READ → UPDATE → DELETE all working
 
-### Notes / Edits I made to AI prompts/outputs
-- Troubleshot Node.js version compatibility (needed v22.20.0 for Vite)
-- **KEY TEST FIX:** Directed AI to debug failing test assertions. Root cause: test data used invalid email format ("TEST-12345") but `comm_id` field has `type="email"` validation. Solution: use valid email format `test-{timestamp}@test.starfleet.space`. This fixed all test failures.
-- Updated button locators to match actual UI text ("Recruit", "✅ Update File", "⚠️ Discharge")
-- Fixed crew selectors from `.crew-list-item` to `.crew-card` (UI uses grid layout, not table)
-- Scoped button selectors to modal context to avoid ambiguity (22 "Update File" buttons on page)
-- Added webServer configuration to auto-start backend/frontend before tests
-- Created Makefile targets for various test modes (headed, UI, debug, report)
-- **RESULT:** Complete critical flow (RECRUIT → EDIT → DISCHARGE) with 100% test pass rate (8/8 tests)
+### Notes / Edits I made
+- **CRITICAL BUG FIX:** AI generated test data with invalid email format (`TEST-12345`). Tests failed because HTML5 `<input type="email">` validation rejected it. Changed to valid format: `test-{timestamp}@test.starfleet.space`.
+- **LOCATOR CORRECTIONS:** AI used generic selectors (`.crew-list-item`) that didn't match actual UI. Updated to match real DOM structure (`.crew-card` grid layout).
+- **AMBIGUITY FIX:** AI's button selector matched 22 buttons on page. Scoped to modal context to select the correct one.
+- **REASONING:** AI can't see the actual rendered UI, only the code. Manual verification against running app caught these mismatches.
+- **ENHANCEMENT:** Added webServer config so Playwright auto-starts services. AI initially required manual `make dev` step - this automates it.
 
 ## Section: 5. Data & Environment Management
 
@@ -175,23 +166,12 @@ This document includes notes for each section (1-8) of the core requirements.
 - [x] Confirmed factories work with existing tests without breaking them
 
 ### Notes / Edits I made
-- **REFACTORING:** Renamed `backend/internal/testx/` to `backend/internal/testfactory/` to avoid confusion with `handlers/testx/`
-- Created `backend/internal/testfactory/factories.go` with CrewMemberBuilder using atomic counter for unique IDs
-- Implemented convenience functions: QuickCrewMember(), CrewMemberWithCommID(), DeterministicCrewMember()
-- Created `backend/internal/testfactory/store_helpers.go` for store management
-- **IMPROVEMENT:** Renamed MinimalStore() → SingleMemberStore() and added EmptyStore() for clarity
-- **FIX:** Added panic on error in SingleMemberStore() instead of silently returning broken store
-- Built `scripts/setup.sh` with dependency checks, installation, build, and test verification
-- **IMPROVEMENT:** Updated setup.sh to read Node version from `.nvmrc` instead of hardcoding
-- Built `scripts/reset.sh` with normal and deep clean modes (--deep removes node_modules)
-- **ONE-COMMAND EXPERIENCE:** Added `make quick-start` target that runs setup + starts services
-- **DOCUMENTATION:** Created `SETUP_README.md` - comprehensive setup guide with troubleshooting
-- **DOCUMENTATION:** Created `backend/internal/testfactory/README.md` - detailed API reference and examples
-- Added setup, reset, and quick-start targets to Makefile
-- Created `.nvmrc` file to specify Node.js version (22.20.0)
-- **ACCURACY:** Changed setup.sh success message from "Setup complete" to "Dependencies installed" (more accurate since services still need to be started manually)
-- Fixed duplicate Makefile targets that were causing warnings
-- All factory and store helper functions are thoroughly tested with dedicated test files
+- **NAMING CONFLICT:** AI initially used `testx` package name, which conflicted with existing `handlers/testx/`. Renamed to `testfactory` for clarity.
+- **POOR NAMING:** AI suggested `MinimalStore()` function. Renamed to `SingleMemberStore()` because "minimal" is vague - does it mean empty or one item? "Single" is explicit.
+- **ERROR HANDLING:** AI's SingleMemberStore silently ignored creation errors. Changed to panic - if test setup fails, test should fail loudly, not continue with broken state.
+- **HARDCODED VERSION:** AI hardcoded Node v22.20.0 in setup.sh. Created `.nvmrc` as single source of truth and updated script to read from it.
+- **MISLEADING MESSAGE:** AI's setup script said "Setup complete!" but services weren't started. Changed to "Dependencies installed and tests passing!" for accuracy.
+- **REASONING:** These changes improve code clarity and prevent subtle bugs from ignored errors or incorrect assumptions.
 
 ## Section: 6. Reliability & Flake Resistance
 
@@ -216,35 +196,42 @@ This document includes notes for each section (1-8) of the core requirements.
 - [x] Checked doc length is appropriate (~150 lines, not 300+)
 
 ### Notes / Edits I made
-- Created `docs/FLAKE_RESISTANCE.md` - concise, practical doc with clear examples
-- **MVP APPROACH:** Focused on what staff SDET would deliver in 20-30 min, not over-engineer
-- **KEY INSIGHT:** Step 6 is mostly showing work we already did in Steps 1-5:
-  - Unique IDs (Step 5 factories)
-  - Explicit waits (Step 4 Playwright)
-  - Test isolation (Step 2 backend tests)
-  - Deterministic time (Step 5 WithFixedClock)
-- **RETRY JUSTIFICATION:** 
-  - E2E: 2 retries in CI (safe - unique IDs prevent duplicates)
-  - Backend: 0 retries (fast, deterministic, no need)
-- Added `make verify-no-flakes` target to prove stability
-- **DOC STRUCTURE:** Problem → Solution → Code Evidence (easy to skim)
-- Included pre-commit checklist for test quality verification
-- **RESULT:** Concise doc proving we understand and prevent flakes
+- **SCOPE REDUCTION:** AI initially generated 312-line academic paper on flake resistance. Reduced to ~150 lines
+- **KEY REALIZATION:** Step 6 doesn't require new code - we already implemented anti-flake patterns in Steps 1-5.
+- **STRUCTURE CHANGE:** AI organized by theory. Reorganized as Problem → Solution → Code Evidence for faster comprehension.
+- **REMOVED:** Verbose explanations, academic references, over-engineered retry framework proposals.
+- **KEPT:** Concrete code examples, retry justification, verification command, pre-commit checklist.
 
 ## Section: 7. Observability & Debuggability
 
 
 ### What I used AI for
-- TBD
+- Created request ID middleware for correlating requests across logs
+- Built observability guide with debugging workflows and artifact locations
+- Demonstrated request ID usage in E2E health check test
+- Documented actionable error message patterns
 
 ### Prompts / Seeds I gave
-- TBD
+- "Create request ID middleware that generates/accepts UUIDs"
+- "Show how to correlate E2E tests with backend logs using request IDs"
+- "Document where to find failure artifacts (screenshots, traces, videos)"
+- "Create debugging workflow: error → artifacts → logs → root cause"
 
 ### How I verified the AI output
-- [] TBD
+- [x] Ran request ID middleware tests - 100% pass
+- [x] Verified request ID appears in response headers
+- [x] Tested UUID generation when no ID provided
+- [x] Confirmed all backend tests still pass with new middleware
+- [x] Created example E2E test demonstrating request tracing
+- [x] Documented artifact locations (playwright-report, test-results)
 
 ### Notes / Edits I made
-- TBD
+- **MVP FOCUS:** AI wanted to add structured logging library, distributed tracing, and correlation ID propagation. Scoped down to just request IDs.
+- **REASONING:** This is a 20-30 min step. Request IDs solve 80% of the debugging problem with 20% of the effort. Distributed tracing is overkill for a single-service app.
+- **CRITICAL FIX AFTER CODE REVIEW:** Initial implementation had request ID middleware but NO handlers actually logging with it. Added logging to CreateCrewMember and DeleteCrewMember handlers to demonstrate actual usage.
+- **UUID VALIDATION FIX:** Test initially just checked string length (36 chars). Fixed to actually parse UUID to verify valid format.
+- **DOCUMENTATION HONESTY:** Updated docs to accurately reflect which handlers log request IDs (CreateCrew, DeleteCrew) vs which use default Gin logger (others). No fake examples.
+- **TRADE-OFF:** Could add request ID to all handlers and configure Gin's logger formatter, but kept scope minimal for assessment timing (20-30 min). Demonstrated the pattern in 2 handlers as proof of concept.
 
 ## Section: 8. AI Tooling & Safety
 
