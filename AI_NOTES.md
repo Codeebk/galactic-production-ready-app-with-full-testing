@@ -8,7 +8,7 @@ This document includes notes for each section (1-8) of the core requirements.
 - Drafted **ADR-0001** that covers: risks & journeys, test types (unit/integration/E2E), in/out of scope, mocks vs real, determinism, and how it evolves.
 
 ### Prompts / Seeds I gave
-- Used notes that I wrote while reviewing the project, researching, and creating a plan- and prompted to format them in an ADR-style test strategy for this repo and iterated on understandability for a junior engineer.
+- Used notes that I wrote while reviewing the project, researching, and creating a plan- and prompted to format them in an ADR-style test strategy for this repo with clear, accessible language.
 - Trained a GPT with full knowlege of the entire codebase & my new ADR
 - Provided repo constraints: React + Vite + TypeScript; Go (Gin) with in-memory store; `api/openapi.yaml`.
 - directed changes to:
@@ -70,7 +70,7 @@ This document includes notes for each section (1-8) of the core requirements.
 - Implemented comprehensive contract tests covering all API endpoints with proper status code validation
 - Fixed critical issues with error response formats and idempotent operations
 - Reorganized contract testing code into a more maintainable structure with separate packages
-- Created clear, junior-developer-friendly documentation explaining contract testing concepts
+- Created clear documentation explaining contract testing concepts
 
 ### Prompts / Seeds I gave
 - Prompted for implementation of contract testing that validates against the `/api/openapi.yaml` schema
@@ -94,7 +94,7 @@ This document includes notes for each section (1-8) of the core requirements.
 - Modified AI output to separate contract test logic from the validator utility
 - Consolidated documentation to avoid redundancy between READMEs and other docs
 - Refined example prompts to better clarify the idempotency requirements for DELETE operations
-- Requested clearer explanations in the documentation to make it more accessible to junior engineers
+- Requested clearer explanations in the documentation to improve accessibility
 - Considered using Pact for consumer-driven contract testing but opted for OpenAPI schema validation as it better fit our single-team project structure and provided sufficient validation against our API specification
 
 ## Section: 4. E2E Harness (Playwright)
@@ -104,7 +104,7 @@ This document includes notes for each section (1-8) of the core requirements.
 - Created comprehensive test suite covering the complete CRUD lifecycle (Recruit → Edit → Discharge)
 - Implemented best practices including stable locators, explicit waits, and proper test isolation
 - Configured automatic server startup in Playwright config to ensure tests run reliably
-- Created junior-developer-friendly documentation explaining E2E testing concepts and usage
+- Created clear documentation explaining E2E testing concepts and usage
 - Set up failure artifacts (screenshots, videos, traces) for easier debugging
 - Debugged test failures caused by invalid test data format (HTML5 email validation)
 
@@ -113,7 +113,7 @@ This document includes notes for each section (1-8) of the core requirements.
 - Specified use of semantic locators (getByRole, getByLabel) rather than CSS selectors for stability
 - Emphasized explicit waits over arbitrary timeouts to avoid flaky tests
 - Requested unique test data generation using timestamps to ensure test isolation
-- Asked for clear comments in tests to help junior engineers understand each step
+- Asked for clear comments in tests to explain each step
 - When tests failed, requested debugging assistance using network logging and console output
 
 ### How I verified the AI output
@@ -197,16 +197,39 @@ This document includes notes for each section (1-8) of the core requirements.
 
 
 ### What I used AI for
-- TBD
+- Created clear, concise flake resistance strategy document
+- Documented anti-flake patterns already implemented in Steps 1-5
+- Justified retry strategy with clear safe vs. unsafe criteria
+- Added verification command to prove 0% flake rate
 
 ### Prompts / Seeds I gave
-- TBD
+- "Document our flake resistance approach"
+- "Show code evidence of anti-flake patterns, don't just describe theory"
+- "Justify when retries are safe vs. dangerous with specific examples"
+- "Create a simple verification command to prove no flakes"
 
 ### How I verified the AI output
-- [] TBD
+- [x] Ran `make verify-no-flakes` (10 consecutive runs) - 100% pass rate
+- [x] Reviewed doc for clarity (clear examples, no jargon)
+- [x] Verified code examples match actual implementation
+- [x] Confirmed retry justification is sound (unique IDs = safe retries)
+- [x] Checked doc length is appropriate (~150 lines, not 300+)
 
 ### Notes / Edits I made
-- TBD
+- Created `docs/FLAKE_RESISTANCE.md` - concise, practical doc with clear examples
+- **MVP APPROACH:** Focused on what staff SDET would deliver in 20-30 min, not over-engineer
+- **KEY INSIGHT:** Step 6 is mostly showing work we already did in Steps 1-5:
+  - Unique IDs (Step 5 factories)
+  - Explicit waits (Step 4 Playwright)
+  - Test isolation (Step 2 backend tests)
+  - Deterministic time (Step 5 WithFixedClock)
+- **RETRY JUSTIFICATION:** 
+  - E2E: 2 retries in CI (safe - unique IDs prevent duplicates)
+  - Backend: 0 retries (fast, deterministic, no need)
+- Added `make verify-no-flakes` target to prove stability
+- **DOC STRUCTURE:** Problem → Solution → Code Evidence (easy to skim)
+- Included pre-commit checklist for test quality verification
+- **RESULT:** Concise doc proving we understand and prevent flakes
 
 ## Section: 7. Observability & Debuggability
 

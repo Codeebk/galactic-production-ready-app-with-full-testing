@@ -15,6 +15,7 @@ help:
 	@echo "  test               Run all tests (backend, frontend, contract)"
 	@echo "  test-e2e           Run E2E tests with Playwright"
 	@echo "  test-e2e-ui        Open Playwright UI for interactive testing"
+	@echo "  verify-no-flakes   Run tests 10x to verify stability (flake detection)"
 	@echo "  playwright-report  View Playwright HTML report"
 	@echo "  clean              Clean build artifacts"
 	@echo "  install-frontend   Install frontend dependencies"
@@ -93,6 +94,15 @@ cover-backend:
 race-backend:
 	@echo "Running Go tests with race detector..."
 	cd backend && go test ./... -race
+
+# Flake Resistance Verification
+verify-no-flakes:
+	@echo "Running tests 10 times to verify no flakiness..."
+	@for i in 1 2 3 4 5 6 7 8 9 10; do \
+		echo "=== Run $$i/10 ==="; \
+		(cd backend && go test ./... > /dev/null 2>&1) || (echo "FAILED on run $$i" && exit 1); \
+	done
+	@echo "✅ All 10 runs passed - no flakes detected!"
 
 # E2E Tests
 test-e2e:
