@@ -202,7 +202,7 @@ This document includes notes for each section (1-8) of the core requirements.
 - **REMOVED:** Verbose explanations, academic references, over-engineered retry framework proposals.
 - **KEPT:** Concrete code examples, retry justification, verification command, pre-commit checklist.
 
-## Section: 7. Observability & Debuggability
+## Section: 7. Observability & Debuggability ✅
 
 
 ### What I used AI for
@@ -231,7 +231,7 @@ This document includes notes for each section (1-8) of the core requirements.
 - **CRITICAL FIX AFTER CODE REVIEW:** Initial implementation had request ID middleware but NO handlers actually logging with it. Added logging to CreateCrewMember and DeleteCrewMember handlers to demonstrate actual usage.
 - **UUID VALIDATION FIX:** Test initially just checked string length (36 chars). Fixed to actually parse UUID to verify valid format.
 - **DOCUMENTATION HONESTY:** Updated docs to accurately reflect which handlers log request IDs (CreateCrew, DeleteCrew) vs which use default Gin logger (others). No fake examples.
-- **TRADE-OFF:** Could add request ID to all handlers and configure Gin's logger formatter, but kept scope minimal. Demonstrated the pattern in 2 handlers as proof of concept.
+- **TRADE-OFF:** Could add request ID to all handlers and configure Gin's logger formatter, but kept scope minimal for assessment timing (20-30 min). Demonstrated the pattern in 2 handlers as proof of concept.
 
 ## Section: 8. AI Tooling & Safety ✅
 
