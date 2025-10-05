@@ -202,7 +202,7 @@ This document includes notes for each section (1-8) of the core requirements.
 - **REMOVED:** Verbose explanations, academic references, over-engineered retry framework proposals.
 - **KEPT:** Concrete code examples, retry justification, verification command, pre-commit checklist.
 
-## Section: 7. Observability & Debuggability ✅
+## Section: 7. Observability & Debuggability 
 
 
 ### What I used AI for
@@ -233,7 +233,7 @@ This document includes notes for each section (1-8) of the core requirements.
 - **DOCUMENTATION HONESTY:** Updated docs to accurately reflect which handlers log request IDs (CreateCrew, DeleteCrew) vs which use default Gin logger (others). No fake examples.
 - **TRADE-OFF:** Could add request ID to all handlers and configure Gin's logger formatter, but kept scope minimal for assessment timing (20-30 min). Demonstrated the pattern in 2 handlers as proof of concept.
 
-## Section: 8. AI Tooling & Safety ✅
+## Section: 8. AI Tooling & Safety 
 
 
 ### What I used AI for
@@ -264,7 +264,7 @@ This document includes notes for each section (1-8) of the core requirements.
 - [x] **Compilation Check**: Ensured all Go code compiles without errors (`go build`, `go vet`)
 - [x] **Test Execution**: Ran full test suite after every AI change (`make test`, `make test-backend`)
 - [x] **Race Detection**: Validated thread safety with `go test -race ./...`
-- [x] **Manual Code Review**: Read every line of AI-generated code before accepting
+- [x] **Manual Code Review**: Read AI-generated code before accepting
 - [x] **Behavioral Testing**: Manually tested features in browser/API to verify correctness
 - [x] **Documentation Accuracy**: Cross-referenced AI docs with actual implementation (caught fake examples in Step 7)
 - [x] **Integration Testing**: Verified AI changes didn't break existing functionality
@@ -278,17 +278,17 @@ This document includes notes for each section (1-8) of the core requirements.
 ### Privacy & Safety Safeguards
 
 **Data Privacy:**
-- ✅ **No Sensitive Data**: Codebase uses only synthetic/test data (starfleet emails, fake crew names)
-- ✅ **No Secrets**: No API keys, tokens, or credentials in code or prompts
-- ✅ **Public Repo Safe**: All code can be safely committed to public repositories
-- ✅ **No PII**: Test data contains no personally identifiable information
+-  **No Sensitive Data**: Codebase uses only synthetic/test data (starfleet emails, fake crew names)
+-  **No Secrets**: No API keys, tokens, or credentials in code or prompts
+-  **Public Repo Safe**: All code can be safely committed to public repositories
+-  **No PII**: Test data contains no personally identifiable information
 
 **AI Safety Practices:**
-- ✅ **Verification Required**: Never merged AI code without testing and manual review
-- ✅ **Incremental Changes**: Used AI for small, testable changes rather than large rewrites
-- ✅ **Rollback Ready**: Git commits after each step enable easy rollback if AI introduces bugs
-- ✅ **Test Coverage**: AI-generated code is always covered by tests to catch regressions
-- ✅ **Code Ownership**: Understood all AI-generated code before accepting (no blind trust)
+-  **Verification Required**: Never merged AI code without testing and manual review
+-  **Incremental Changes**: Used AI for small, testable changes rather than large rewrites
+-  **Rollback Ready**: Git commits after each step enable easy rollback if AI introduces bugs
+-  **Test Coverage**: AI-generated code is always covered by tests to catch regressions
+-  **Code Ownership**: Understood all AI-generated code before accepting (no blind trust)
 
 **Known AI Limitations Encountered:**
 1. **Can't See UI**: AI doesn't know actual DOM structure → Manual verification required (Step 4 locator fixes)
@@ -297,8 +297,6 @@ This document includes notes for each section (1-8) of the core requirements.
 4. **Pattern Over-Application**: AI loves design patterns even when simple code is better → Push back on complexity
 
 ### Notes / Edits I made
-
-**Key Insight: AI Accelerates, Humans Verify**
 
 This assessment demonstrates a **trust-but-verify** approach to AI tooling:
 
@@ -310,16 +308,16 @@ This assessment demonstrates a **trust-but-verify** approach to AI tooling:
   
 - **What Required Human Oversight:**
   - Architectural decisions (Clock interface vs monkey patching, OpenAPI vs Pact)
-  - Quality standards (brutal code review revealed missing logging)
+  - Quality standards (code review revealed missing logging)
   - UI verification (AI can't see rendered frontend)
   - Naming clarity (renamed vague function names)
   - Scope control (prevented over-engineering)
 
 **Would I Use AI Differently Next Time?**
-- **YES**: Request smaller, more atomic changes to avoid file corruption
-- **YES**: Do brutal code reviews earlier to catch "documentation theater"
-- **NO**: Won't blindly trust AI-generated tests without running them
-- **NO**: Won't skip manual verification of AI-generated documentation
+- Request smaller, more atomic changes to avoid file corruption
+- Do brutal code reviews earlier to catch fake documentation
+- Won't blindly trust AI-generated tests without running them
+- Won't skip manual verification of AI-generated documentation
 
 **Privacy Note:**
 This entire codebase uses synthetic data only. No company secrets, real user data, or proprietary algorithms were shared with AI during this assessment.
