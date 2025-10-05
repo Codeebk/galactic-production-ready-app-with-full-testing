@@ -243,7 +243,6 @@ This document includes notes for each section (1-8) of the core requirements.
 - **Refactoring**: AI suggested design patterns (Clock interface, factory pattern, fluent builders)
 - **Documentation**: AI drafted ADRs, setup guides, and technical documentation
 - **Debugging**: AI helped diagnose file corruption, race conditions, and test failures
-- **Privacy Review**: Analyzed codebase to ensure no sensitive data in prompts or generated code
 
 ### Prompts / Seeds I gave
 **Throughout this assessment, I used these AI interaction patterns:**
@@ -269,7 +268,6 @@ This document includes notes for each section (1-8) of the core requirements.
 - [x] **Behavioral Testing**: Manually tested features in browser/API to verify correctness
 - [x] **Documentation Accuracy**: Cross-referenced AI docs with actual implementation (caught fake examples in Step 7)
 - [x] **Integration Testing**: Verified AI changes didn't break existing functionality
-- [x] **Performance Check**: Ensured no obvious performance regressions (e.g., no N+1 queries)
 
 **Red Flags That Triggered Manual Fixes:**
 - AI hallucinated log examples that didn't match code → Fixed in Step 7
@@ -305,7 +303,7 @@ This document includes notes for each section (1-8) of the core requirements.
 This assessment demonstrates a **trust-but-verify** approach to AI tooling:
 
 - **What AI Did Well:**
-  - Generated boilerplate code (test files, factories, middleware) 10x faster than manual
+  - Generated boilerplate code (test files, factories, middleware) significantly faster than manual coding
   - Suggested Go idioms I didn't know (table-driven tests, httptest patterns)
   - Identified edge cases I missed (context timeouts, race conditions)
   - Formatted documentation consistently
@@ -316,11 +314,6 @@ This assessment demonstrates a **trust-but-verify** approach to AI tooling:
   - UI verification (AI can't see rendered frontend)
   - Naming clarity (renamed vague function names)
   - Scope control (prevented over-engineering)
-
-**Time Savings:**
-- **Estimated AI Acceleration**: ~40% faster than without AI
-- **Where AI Helped Most**: Steps 2-5 (code generation, factories, setup scripts)
-- **Where AI Helped Least**: Step 1 (strategy/thinking), Step 6 (realized no new code needed)
 
 **Would I Use AI Differently Next Time?**
 - **YES**: Request smaller, more atomic changes to avoid file corruption

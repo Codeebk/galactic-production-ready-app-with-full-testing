@@ -16,7 +16,6 @@ help:
 	@echo "  test-e2e           Run E2E tests with Playwright"
 	@echo "  test-e2e-ui        Open Playwright UI for interactive testing"
 	@echo "  verify-no-flakes   Run tests 10x to verify stability (flake detection)"
-	@echo "  ai-discover-edges  🤖 AI-powered edge case discovery tool (Step 8)"
 	@echo "  playwright-report  View Playwright HTML report"
 	@echo "  clean              Clean build artifacts"
 	@echo "  install-frontend   Install frontend dependencies"
@@ -95,10 +94,6 @@ cover-backend:
 race-backend:
 	@echo "Running Go tests with race detector..."
 	cd backend && go test ./... -race
-
-# AI-Powered Edge Case Discovery (Step 8)
-ai-discover-edges:
-	@./scripts/ai-edge-case-discovery.sh
 
 # Flake Resistance Verification
 verify-no-flakes:
