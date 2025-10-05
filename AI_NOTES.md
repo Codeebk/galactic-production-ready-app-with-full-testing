@@ -1,5 +1,11 @@
 # AI_NOTES
-This document includes notes for each section (1-8) of the core requirements.
+This document includ## Section: 2. Backend (Go) Testing Mastery
+
+
+### What I used AI for
+- Used AI agent (Claude Sonnet 3.7 in VS Code) to generate test files, boilerplate code, and test implementations
+- Leveraged AI to learn Go test patterns without manually studying syntax
+- Generated table-driven tests and httptest-based API validation teststes for each section (1-8) of the core requirements.
 
 ## Section: 1. Test Strategy & Systems Thinking (ADR-0001)
 
@@ -33,10 +39,10 @@ This document includes notes for each section (1-8) of the core requirements.
 
 
 ### What I used AI for
-- This is where I implemented the use of an AI agent in my editor running Claude Sonnet 3.7. This actually did a lot of the heavy lifting with creating test files, boiler plates, and even formatting and writing the tests that I requested. Having never written tests for a Go backend this proved very useful because I did not have to learn any new syntax. I just used my knowledge of the general way unit tests work.
+- I implemented the use of an AI agent in my editor running Claude Sonnet 3.7. This helped with creating test files, boiler plates, and even formatting and writing the tests that I requested. Having never written tests for a Go backend this proved very useful because I did not have to learn any new syntax. I just used my knowledge of the general way unit tests work.
 
 ### Prompts / Seeds I gave
-- Initial prompt surveying the entire repo structure and requesting implementation of a comprehensive test suite following my ADR guidelines (exact prompt availible upon request)
+- Initial prompt surveying the entire repo structure and requesting implementation of a comprehensive test suite following my ADR guidelines
 - Follow-up prompts to fix issues with the tests like hanging tests and package declarations
 - To avoid monkey patching in favor of dependency injection, asked for a replacement. 
 - Requested help with Go-specific test patterns like table tests and httptest for API endpoint validation

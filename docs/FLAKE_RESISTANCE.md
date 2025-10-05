@@ -127,7 +127,7 @@ go test ./...  # 0 retries
 make verify-no-flakes
 ```
 
-**Result:** 5 consecutive runs = 100% pass rate, 0 flakes observed
+**Result:** 10 consecutive runs = 100% pass rate, 0 flakes observed
 
 ---
 
@@ -182,11 +182,3 @@ await page.getByRole('button', { name: /recruit/i }).click();
 | "Fails when run with other tests" | Shared data | Use fresh stores/unique IDs |
 | "Breaks after UI change" | Brittle selector | Use semantic locators |
 | "Works locally, fails in CI" | Timing/environment | Check timeouts, use retries sparingly |
-
----
-
-## 📚 Further Reading
-
-- [Playwright Best Practices](https://playwright.dev/docs/best-practices)
-- [Google Testing Blog: Flaky Tests](https://testing.googleblog.com/)
-- Our test factory documentation: `backend/internal/testfactory/README.md`
