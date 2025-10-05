@@ -146,17 +146,52 @@ This document includes notes for each section (1-8) of the core requirements.
 
 
 ### What I used AI for
-- TBD
+- Created test data factories with fluent builder pattern for deterministic test data generation
+- Implemented store helper utilities for creating isolated test environments
+- Built idempotent setup and reset scripts for "clone → one command → green" experience
+- Designed comprehensive documentation for data management best practices
+- Created test utilities that ensure test isolation and prevent flakiness from shared state
 
 ### Prompts / Seeds I gave
-- TBD
+- Requested factory pattern implementation for generating unique test crew members with atomic counters
+- Asked for fluent builder API to create readable, maintainable test data
+- Specified need for deterministic testing with fixed clocks for timestamp control
+- Requested idempotent store helpers (ClearStore, PopulateStore, StoreWithCrew)
+- Asked for setup script that checks dependencies, installs packages, and verifies with tests
+- Requested reset script for cleaning build artifacts (normal and deep clean modes)
+- Specified Makefile targets for setup and reset operations
 
 ### How I verified the AI output
-- [] TBD
+- [x] Ran factory tests to verify unique ID generation and fluent API functionality
+- [x] Tested CrewMemberBuilder with various customization combinations
+- [x] Verified deterministic crew member creation with fixed clocks
+- [x] Confirmed SampleCrewMembers creates diverse test data
+- [x] Tested store helper functions (ClearStore, PopulateStore, StoreWithCrew)
+- [x] Verified store isolation - each test gets independent store
+- [x] Confirmed ClearStore is idempotent (safe to call multiple times)
+- [x] Tested setup script checks Go/Node.js versions and installs dependencies
+- [x] Verified reset script cleans artifacts without errors
+- [x] Ran all backend tests including new testx package (100% pass rate)
+- [x] Confirmed factories work with existing tests without breaking them
 
 ### Notes / Edits I made
-- TBD
-
+- **REFACTORING:** Renamed `backend/internal/testx/` to `backend/internal/testfactory/` to avoid confusion with `handlers/testx/`
+- Created `backend/internal/testfactory/factories.go` with CrewMemberBuilder using atomic counter for unique IDs
+- Implemented convenience functions: QuickCrewMember(), CrewMemberWithCommID(), DeterministicCrewMember()
+- Created `backend/internal/testfactory/store_helpers.go` for store management
+- **IMPROVEMENT:** Renamed MinimalStore() → SingleMemberStore() and added EmptyStore() for clarity
+- **FIX:** Added panic on error in SingleMemberStore() instead of silently returning broken store
+- Built `scripts/setup.sh` with dependency checks, installation, build, and test verification
+- **IMPROVEMENT:** Updated setup.sh to read Node version from `.nvmrc` instead of hardcoding
+- Built `scripts/reset.sh` with normal and deep clean modes (--deep removes node_modules)
+- **ONE-COMMAND EXPERIENCE:** Added `make quick-start` target that runs setup + starts services
+- **DOCUMENTATION:** Created `SETUP_README.md` - comprehensive setup guide with troubleshooting
+- **DOCUMENTATION:** Created `backend/internal/testfactory/README.md` - detailed API reference and examples
+- Added setup, reset, and quick-start targets to Makefile
+- Created `.nvmrc` file to specify Node.js version (22.20.0)
+- **ACCURACY:** Changed setup.sh success message from "Setup complete" to "Dependencies installed" (more accurate since services still need to be started manually)
+- Fixed duplicate Makefile targets that were causing warnings
+- All factory and store helper functions are thoroughly tested with dedicated test files
 
 ## Section: 6. Reliability & Flake Resistance
 

@@ -6,7 +6,7 @@ import (
 	"errors"
 	"my-app/internal/datastore"
 	"my-app/internal/models"
-	"my-app/internal/testx"
+	"my-app/internal/testfactory"
 	"net/http"
 	"net/http/httptest"
 	"sync"
@@ -112,7 +112,7 @@ func TestUserHTTPTimeouts(t *testing.T) {
 			"ship":    "USS Timeout",
 			"sector":  "Timeout-1",
 		}
-		reqJSON := testx.MustJSON(reqBody)
+		reqJSON := testfactory.MustJSON(reqBody)
 		
 		// Create the request
 		req, err := http.NewRequest(http.MethodPost, "/api/crew/timeout", reqJSON)
