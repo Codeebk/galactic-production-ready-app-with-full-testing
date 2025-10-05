@@ -175,15 +175,22 @@ This document includes notes for each section (1-8) of the core requirements.
 - [x] Confirmed factories work with existing tests without breaking them
 
 ### Notes / Edits I made
-- Created `backend/internal/testx/factories.go` with CrewMemberBuilder using atomic counter for unique IDs
+- **REFACTORING:** Renamed `backend/internal/testx/` to `backend/internal/testfactory/` to avoid confusion with `handlers/testx/`
+- Created `backend/internal/testfactory/factories.go` with CrewMemberBuilder using atomic counter for unique IDs
 - Implemented convenience functions: QuickCrewMember(), CrewMemberWithCommID(), DeterministicCrewMember()
-- Created `backend/internal/testx/store_helpers.go` for store management (ClearStore, PopulateStore, etc.)
+- Created `backend/internal/testfactory/store_helpers.go` for store management
+- **IMPROVEMENT:** Renamed MinimalStore() → SingleMemberStore() and added EmptyStore() for clarity
+- **FIX:** Added panic on error in SingleMemberStore() instead of silently returning broken store
 - Built `scripts/setup.sh` with dependency checks, installation, build, and test verification
+- **IMPROVEMENT:** Updated setup.sh to read Node version from `.nvmrc` instead of hardcoding
 - Built `scripts/reset.sh` with normal and deep clean modes (--deep removes node_modules)
-- Added setup and reset targets to Makefile for easy access
-- Created comprehensive `docs/DATA_MANAGEMENT.md` documentation with examples and best practices
+- **ONE-COMMAND EXPERIENCE:** Added `make quick-start` target that runs setup + starts services
+- **DOCUMENTATION:** Created `SETUP_README.md` - comprehensive setup guide with troubleshooting
+- **DOCUMENTATION:** Created `backend/internal/testfactory/README.md` - detailed API reference and examples
+- Added setup, reset, and quick-start targets to Makefile
+- Created `.nvmrc` file to specify Node.js version (22.20.0)
+- **ACCURACY:** Changed setup.sh success message from "Setup complete" to "Dependencies installed" (more accurate since services still need to be started manually)
 - Fixed duplicate Makefile targets that were causing warnings
-- Added nvm support to setup script for consistent Node.js version usage
 - All factory and store helper functions are thoroughly tested with dedicated test files
 
 ## Section: 6. Reliability & Flake Resistance

@@ -3,7 +3,7 @@ package handlers_test
 import (
 	"encoding/json"
 	"my-app/internal/datastore"
-	"my-app/internal/testx"
+	"my-app/internal/testfactory"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -15,7 +15,7 @@ func TestUserHTTPHappy(t *testing.T) {
 	t.Run("POST /api/crew valid creates crew member", func(t *testing.T) {
 		// Create a fresh store and router for this test
 		store := datastore.NewStore()
-		router := testx.NewTestRouter(store)
+		router := testfactory.NewTestRouter(store)
 
 		// Create a valid crew member request
 		reqBody := map[string]interface{}{
@@ -25,7 +25,7 @@ func TestUserHTTPHappy(t *testing.T) {
 			"ship":    "USS Test",
 			"sector":  "Test-1",
 		}
-		reqJSON := testx.MustJSON(reqBody)
+		reqJSON := testfactory.MustJSON(reqBody)
 
 		// Create a request to post the crew member
 		req, err := http.NewRequest(http.MethodPost, "/api/crew", reqJSON)
@@ -72,7 +72,7 @@ func TestUserHTTPHappy(t *testing.T) {
 	t.Run("GET /api/crew returns list of crew members", func(t *testing.T) {
 		// Create a fresh store and router for this test
 		store := datastore.NewStore()
-		router := testx.NewTestRouter(store)
+		router := testfactory.NewTestRouter(store)
 
 		// Create a test crew member
 		_, err := store.CreateCrew("Test Crew", "test.crew@starfleet.space", "Commander", "USS Test", "Test-1")
@@ -116,7 +116,7 @@ func TestUserHTTPHappy(t *testing.T) {
 	t.Run("PUT /api/crew/:id updates a crew member", func(t *testing.T) {
 		// Create a fresh store and router for this test
 		store := datastore.NewStore()
-		router := testx.NewTestRouter(store)
+		router := testfactory.NewTestRouter(store)
 
 		// Create a test crew member
 		crewMember, err := store.CreateCrew("Original Crew", "original.crew@starfleet.space", "Ensign", "USS Original", "Original-1")
@@ -130,7 +130,7 @@ func TestUserHTTPHappy(t *testing.T) {
 			"ship":    "USS Updated",
 			"sector":  "Updated-1",
 		}
-		updateJSON := testx.MustJSON(updateBody)
+		updateJSON := testfactory.MustJSON(updateBody)
 
 		// Create a request to update the crew member
 		url := "/api/crew/" + crewMember.ID
@@ -194,7 +194,7 @@ func TestUserHTTPHappy(t *testing.T) {
 	t.Run("DELETE /api/crew/:id deletes a crew member", func(t *testing.T) {
 		// Create a fresh store and router for this test
 		store := datastore.NewStore()
-		router := testx.NewTestRouter(store)
+		router := testfactory.NewTestRouter(store)
 
 		// Create a test crew member
 		crew, err := store.CreateCrew("Delete Test", "delete.test@starfleet.space", "Ensign", "USS Delete", "Delete-1")

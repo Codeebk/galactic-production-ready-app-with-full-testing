@@ -1,4 +1,4 @@
-package testx
+package testfactory
 
 import (
 	"my-app/internal/models"

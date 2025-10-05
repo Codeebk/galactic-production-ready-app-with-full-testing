@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"my-app/internal/datastore"
-	"my-app/internal/testx"
+	"my-app/internal/testfactory"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -16,7 +16,7 @@ func TestUserHTTPErrors(t *testing.T) {
 	t.Run("POST /api/crew with invalid JSON returns 400", func(t *testing.T) {
 		// Create a fresh store and router for this test
 		store := datastore.NewStore()
-		router := testx.NewTestRouter(store)
+		router := testfactory.NewTestRouter(store)
 
 		// Create an invalid JSON payload (missing closing brace)
 		invalidJSON := bytes.NewBufferString(`{
@@ -54,14 +54,14 @@ func TestUserHTTPErrors(t *testing.T) {
 	t.Run("POST /api/crew with missing required fields returns 400", func(t *testing.T) {
 		// Create a fresh store and router for this test
 		store := datastore.NewStore()
-		router := testx.NewTestRouter(store)
+		router := testfactory.NewTestRouter(store)
 
 		// Create a payload missing required fields
 		missingFields := map[string]interface{}{
 			"name": "Missing Fields",
 			// Missing comm_id, rank, ship, sector
 		}
-		reqJSON := testx.MustJSON(missingFields)
+		reqJSON := testfactory.MustJSON(missingFields)
 
 		// Create a request with missing fields
 		req, err := http.NewRequest(http.MethodPost, "/api/crew", reqJSON)
@@ -90,7 +90,7 @@ func TestUserHTTPErrors(t *testing.T) {
 	t.Run("POST /api/crew with duplicate comm_id returns 409", func(t *testing.T) {
 		// Create a fresh store and router for this test
 		store := datastore.NewStore()
-		router := testx.NewTestRouter(store)
+		router := testfactory.NewTestRouter(store)
 
 		// Create crew data with a unique comm_id
 		crewData := map[string]interface{}{
@@ -100,7 +100,7 @@ func TestUserHTTPErrors(t *testing.T) {
 			"ship":    "USS Original",
 			"sector":  "Original-1",
 		}
-		reqJSON := testx.MustJSON(crewData)
+		reqJSON := testfactory.MustJSON(crewData)
 
 		// Create the first crew member
 		req, err := http.NewRequest(http.MethodPost, "/api/crew", reqJSON)
@@ -119,7 +119,7 @@ func TestUserHTTPErrors(t *testing.T) {
 			"ship":    "USS Duplicate",
 			"sector":  "Duplicate-1",
 		}
-		duplicateJSON := testx.MustJSON(duplicateData)
+		duplicateJSON := testfactory.MustJSON(duplicateData)
 
 		// Create request with duplicate comm_id
 		dupReq, err := http.NewRequest(http.MethodPost, "/api/crew", duplicateJSON)
@@ -148,7 +148,7 @@ func TestUserHTTPErrors(t *testing.T) {
 	t.Run("GET /api/crew/:id with unknown ID returns 404", func(t *testing.T) {
 		// Create a fresh store and router for this test
 		store := datastore.NewStore()
-		router := testx.NewTestRouter(store)
+		router := testfactory.NewTestRouter(store)
 
 		// Create a request for a non-existent crew member
 		req, err := http.NewRequest(http.MethodGet, "/api/crew/non-existent-id", nil)
@@ -176,7 +176,7 @@ func TestUserHTTPErrors(t *testing.T) {
 	t.Run("PUT /api/crew/:id with unknown ID returns 404", func(t *testing.T) {
 		// Create a fresh store and router for this test
 		store := datastore.NewStore()
-		router := testx.NewTestRouter(store)
+		router := testfactory.NewTestRouter(store)
 
 		// Create valid update data
 		updateData := map[string]interface{}{
@@ -186,7 +186,7 @@ func TestUserHTTPErrors(t *testing.T) {
 			"ship":    "USS Updated",
 			"sector":  "Updated-1",
 		}
-		updateJSON := testx.MustJSON(updateData)
+		updateJSON := testfactory.MustJSON(updateData)
 
 		// Create a request for a non-existent crew member
 		req, err := http.NewRequest(http.MethodPut, "/api/crew/non-existent-id", updateJSON)
@@ -215,7 +215,7 @@ func TestUserHTTPErrors(t *testing.T) {
 	t.Run("DELETE /api/crew/:id with unknown ID returns 404", func(t *testing.T) {
 		// Create a fresh store and router for this test
 		store := datastore.NewStore()
-		router := testx.NewTestRouter(store)
+		router := testfactory.NewTestRouter(store)
 
 		// Create a request for a non-existent crew member
 		req, err := http.NewRequest(http.MethodDelete, "/api/crew/non-existent-id", nil)

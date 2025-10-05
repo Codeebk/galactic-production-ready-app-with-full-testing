@@ -1,7 +1,7 @@
-package testx_test
+package testfactory_test
 
 import (
-	"my-app/internal/testx"
+	"my-app/internal/testfactory"
 	"testing"
 	"time"
 
@@ -10,7 +10,7 @@ import (
 
 func TestCrewMemberBuilder(t *testing.T) {
 	t.Run("creates crew member with defaults", func(t *testing.T) {
-		member := testx.NewCrewMemberBuilder().Build()
+		member := testfactory.NewCrewMemberBuilder().Build()
 
 		require.NotNil(t, member)
 		require.NotEmpty(t, member.ID)
@@ -23,15 +23,15 @@ func TestCrewMemberBuilder(t *testing.T) {
 	})
 
 	t.Run("creates unique crew members", func(t *testing.T) {
-		member1 := testx.NewCrewMemberBuilder().Build()
-		member2 := testx.NewCrewMemberBuilder().Build()
+		member1 := testfactory.NewCrewMemberBuilder().Build()
+		member2 := testfactory.NewCrewMemberBuilder().Build()
 
 		require.NotEqual(t, member1.ID, member2.ID, "IDs should be unique")
 		require.NotEqual(t, member1.CommID, member2.CommID, "Comm IDs should be unique")
 	})
 
 	t.Run("allows customization with fluent API", func(t *testing.T) {
-		member := testx.NewCrewMemberBuilder().
+		member := testfactory.NewCrewMemberBuilder().
 			WithName("Custom Name").
 			WithCommID("custom@starfleet.space").
 			WithRank("Captain").
@@ -49,8 +49,8 @@ func TestCrewMemberBuilder(t *testing.T) {
 	t.Run("creates deterministic crew member with fixed clock", func(t *testing.T) {
 		fixedTime := time.Date(2025, 1, 1, 12, 0, 0, 0, time.UTC)
 
-		member1 := testx.DeterministicCrewMember(fixedTime)
-		member2 := testx.DeterministicCrewMember(fixedTime)
+		member1 := testfactory.DeterministicCrewMember(fixedTime)
+		member2 := testfactory.DeterministicCrewMember(fixedTime)
 
 		// Same timestamp
 		require.Equal(t, fixedTime, member1.Enlisted)
@@ -65,7 +65,7 @@ func TestCrewMemberBuilder(t *testing.T) {
 
 func TestQuickHelpers(t *testing.T) {
 	t.Run("QuickCrewMember creates valid member", func(t *testing.T) {
-		member := testx.QuickCrewMember()
+		member := testfactory.QuickCrewMember()
 
 		require.NotNil(t, member)
 		require.NotEmpty(t, member.ID)
@@ -74,14 +74,14 @@ func TestQuickHelpers(t *testing.T) {
 
 	t.Run("CrewMemberWithCommID uses provided comm ID", func(t *testing.T) {
 		commID := "specific@starfleet.space"
-		member := testx.CrewMemberWithCommID(commID)
+		member := testfactory.CrewMemberWithCommID(commID)
 
 		require.Equal(t, commID, member.CommID)
 		require.NotEmpty(t, member.ID)
 	})
 
 	t.Run("SampleCrewMembers creates requested count", func(t *testing.T) {
-		members := testx.SampleCrewMembers(5)
+		members := testfactory.SampleCrewMembers(5)
 
 		require.Len(t, members, 5)
 
@@ -95,7 +95,7 @@ func TestQuickHelpers(t *testing.T) {
 	})
 
 	t.Run("SampleCrewMembers has diverse data", func(t *testing.T) {
-		members := testx.SampleCrewMembers(10)
+		members := testfactory.SampleCrewMembers(10)
 
 		// Should have variety in ranks and ships
 		ranks := make(map[string]bool)
@@ -114,10 +114,10 @@ func TestQuickHelpers(t *testing.T) {
 func TestDeterministicTesting(t *testing.T) {
 	t.Run("WithFixedClock makes timestamps deterministic", func(t *testing.T) {
 		fixedTime := time.Date(2025, 1, 1, 12, 0, 0, 0, time.UTC)
-		restore := testx.WithFixedClock(fixedTime)
+		restore := testfactory.WithFixedClock(fixedTime)
 		defer restore()
 
-		member := testx.QuickCrewMember()
+		member := testfactory.QuickCrewMember()
 
 		require.Equal(t, fixedTime, member.Enlisted)
 		require.Equal(t, fixedTime, member.Updated)
@@ -127,19 +127,19 @@ func TestDeterministicTesting(t *testing.T) {
 		fixedTime := time.Date(2025, 1, 1, 12, 0, 0, 0, time.UTC)
 
 		// Create member before fixed clock
-		before := testx.QuickCrewMember()
+		before := testfactory.QuickCrewMember()
 
 		// Use fixed clock
 		func() {
-			restore := testx.WithFixedClock(fixedTime)
+			restore := testfactory.WithFixedClock(fixedTime)
 			defer restore()
 
-			during := testx.QuickCrewMember()
+			during := testfactory.QuickCrewMember()
 			require.Equal(t, fixedTime, during.Enlisted)
 		}()
 
 		// Create member after fixed clock is restored
-		after := testx.QuickCrewMember()
+		after := testfactory.QuickCrewMember()
 
 		// Before and after should have real timestamps (not fixed)
 		require.NotEqual(t, fixedTime, before.Enlisted)

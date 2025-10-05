@@ -42,14 +42,20 @@ echo ""
 echo "Installing dependencies..."
 echo ""
 
-# Check if nvm is available and use Node 22.20.0
+# Check if nvm is available and use Node version from .nvmrc
 if [ -d "$HOME/.nvm" ]; then
     export NVM_DIR="$HOME/.nvm"
     [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
     
     if command -v nvm &> /dev/null; then
-        echo "Using Node.js from nvm..."
-        nvm use 22.20.0 || nvm install 22.20.0
+        if [ -f ".nvmrc" ]; then
+            echo "Using Node.js from nvm (version specified in .nvmrc)..."
+            nvm install || true  # Install if not present
+            nvm use || echo "Warning: Could not switch to .nvmrc version"
+        else
+            echo "Using Node.js from nvm..."
+            nvm use 22.20.0 || nvm install 22.20.0
+        fi
     fi
 fi
 
@@ -113,7 +119,7 @@ fi
 cd ..
 
 echo ""
-echo -e "${GREEN}✅ Setup complete!${NC}"
+echo -e "${GREEN}✅ Dependencies installed and tests passing!${NC}"
 echo ""
 echo "Next steps:"
 echo "  1. Start the application:  ${GREEN}make dev${NC}"

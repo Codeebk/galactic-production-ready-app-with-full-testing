@@ -1,4 +1,4 @@
-package testx
+package testfactory
 
 import (
 	"my-app/internal/datastore"
@@ -39,12 +39,25 @@ func StoreWithCrew(members []*models.CrewMember) (*datastore.Store, error) {
 	return store, nil
 }
 
-// MinimalStore creates a store with exactly one crew member.
+// EmptyStore creates a store with no crew members (removes seed data).
+// Useful for tests that need a clean slate or will add their own data.
+func EmptyStore() *datastore.Store {
+	store := datastore.NewStore()
+	ClearStore(store)
+	return store
+}
+
+// SingleMemberStore creates a store with exactly one crew member.
 // Useful for simple tests that just need "some data" to exist.
-func MinimalStore() *datastore.Store {
+// Returns nil if crew creation fails (should never happen in practice).
+func SingleMemberStore() *datastore.Store {
 	store := datastore.NewStore()
 	ClearStore(store)
 	member := QuickCrewMember()
-	_ = PopulateStore(store, []*models.CrewMember{member})
+	err := PopulateStore(store, []*models.CrewMember{member})
+	if err != nil {
+		// This should never happen with test data, but handle it gracefully
+		panic("testfactory: failed to create SingleMemberStore: " + err.Error())
+	}
 	return store
 }

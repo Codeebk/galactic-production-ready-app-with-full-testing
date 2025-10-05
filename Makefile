@@ -1,10 +1,11 @@
 # User Management App Makefile
 
-.PHONY: help build run-backend run-frontend dev test clean install-frontend setup reset
+.PHONY: help build run-backend run-frontend dev test clean install-frontend setup reset quick-start
 
 # Default target
 help:
 	@echo "Available commands:"
+	@echo "  quick-start        🚀 One-command setup and run (clone → green)"
 	@echo "  setup              Initial setup - install all dependencies and verify"
 	@echo "  reset              Clean all build artifacts and test data"
 	@echo "  build              Build both backend and frontend"
@@ -17,6 +18,15 @@ help:
 	@echo "  playwright-report  View Playwright HTML report"
 	@echo "  clean              Clean build artifacts"
 	@echo "  install-frontend   Install frontend dependencies"
+
+# One-command experience: clone → quick-start → green
+quick-start:
+	@echo "🚀 Running one-command setup and start..."
+	@./scripts/setup.sh
+	@echo ""
+	@echo "✅ Setup complete! Starting services..."
+	@echo ""
+	@$(MAKE) dev
 
 # Setup and Environment Management
 setup:

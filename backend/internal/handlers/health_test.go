@@ -3,7 +3,7 @@ package handlers_test
 import (
 	"encoding/json"
 	"my-app/internal/datastore"
-	"my-app/internal/testx"
+	"my-app/internal/testfactory"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -14,7 +14,7 @@ import (
 func TestHealthCheck(t *testing.T) {
 	// Create a new store and test router
 	store := datastore.NewStore()
-	router := testx.NewTestRouter(store)
+	router := testfactory.NewTestRouter(store)
 
 	// Create a test request
 	req, err := http.NewRequest("GET", "/health", nil)
