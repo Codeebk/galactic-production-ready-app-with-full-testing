@@ -1,5 +1,3 @@
-See CANDIDATE_INSTRUCTIONS.md for instructions on how to complete the take home project.
-
 # 🚀 Galactic Crew Management System
 
 A full-stack crew management application built with Go (Gin framework) backend and React with TypeScript (Vite) frontend. Manage your starfleet crew across the galaxy!
