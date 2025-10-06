@@ -76,8 +76,6 @@ test-backend:
 
 test-contract:
 	@echo "Running contract tests..."
-	@echo "Installing contract test dependencies if needed..."
-	bash scripts/install-contract-deps.sh
 	cd backend && go test ./internal/contracttest -v
 
 test-backend-all: test-backend test-contract
@@ -134,8 +132,8 @@ install-frontend:
 # Clean
 clean:
 	@echo "Cleaning build artifacts..."
-	cd backend && rm -rf bin/
-	cd frontend && rm -rf dist/
+	cd backend && rm -rf bin/ *.out *.test coverage.*
+	cd frontend && rm -rf dist/ *.tsbuildinfo
 
 # Check if services are running
 check-backend:

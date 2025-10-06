@@ -27,6 +27,7 @@ This document includes notes for each section (1-8) of the core requirements.
 - **AI ERROR FIX:** AI initially suggested Playwright baseURL as `http://localhost:8080` (backend port). Corrected to `http://localhost:5173` (frontend port) since E2E tests interact with the UI, not the API directly.
 - **CLARIFICATION:** AI's run instructions were ambiguous. Specified explicit command sequence: `make dev` first, then run Playwright tests.
 - **REASONING:** Frontend serves the UI that Playwright automates, so tests must point to Vite dev server (5173), not Go API (8080).
+- **POST-REVIEW UPDATE:** After comprehensive code review, acknowledged that frontend integration tests were originally marked as stretch goals but inadvertently included in ADR without time constraint caveats. Updated ADR to reflect actual implementation scope and added minimal viable frontend tests (2 API service tests) to demonstrate frontend testing capability without claiming comprehensive coverage.
 
 
 ## Section: 2. Backend (Go) Testing Mastery
@@ -339,3 +340,55 @@ This assessment demonstrates a **trust-but-verify** approach to AI tooling:
 
 **Privacy Note:**
 This entire codebase uses synthetic data only. No company secrets, real user data, or proprietary algorithms were shared with AI during this assessment.
+
+---
+
+## Post-Assessment: Comprehensive Code Review & Fixes
+
+### What I used AI for
+- **Brutal Code Review**: Requested AI agent to perform comprehensive assessment-wide code review with "don't be nice" directive
+- **Issue Identification**: AI systematically reviewed all 8 steps against Staff SDET standards
+- **Fix Implementation**: AI implemented fixes for identified issues while maintaining minimal scope for time-constrained areas
+
+### Prompts / Seeds I gave
+- "Do a comprehensive review of the code as a whole for all of the requirements of the staff SDET assessment. Don't be nice."
+- "Use the BRUTAL_CODE_REVIEW document to fix the issues. Frontend tests were stretch goals - implement minimally to show competency, then document time constraints."
+- Requested systematic fixes: frontend tests, Makefile corrections, .gitignore updates, ADR alignment
+
+### Critical Issues Found & Fixed
+
+**1. Missing Frontend Tests**
+- **Issue**: Zero frontend tests despite ADR promises. `make test-frontend` failed with "script not found"
+- **Root Cause**: Frontend integration tests were stretch goals but included in ADR
+- **Fix Applied**:
+  - Installed Vitest + React Testing Library
+  - Created 2 minimal but meaningful tests in `frontend/src/test/api.test.ts`
+  - Tests verify: (1) API client sends correct headers, (2) API client handles errors
+  - Added `"test": "vitest run"` script to package.json
+  - `make test-frontend` now works correctly
+- **Scope Decision**: Minimal viable implementation (2 tests) demonstrates capability without claiming comprehensive coverage
+- **ADR Updated**: Added `[Stretch goal - minimal implementation]` and `[Deferred due to time constraints]` markers
+
+**2. Makefile Broken Reference**
+- **Issue**: `test-contract` target referenced deleted `scripts/install-contract-deps.sh`
+- **Fix**: Removed reference to deleted script (Go modules handle dependencies automatically)
+
+**3. Build Artifacts Cleanup**
+- **Issue**: `coverage.html` not removed by `make clean`
+- **Fix**: Updated clean target to remove `coverage.*` files
+
+**4. ADR-Implementation Mismatch (CRITICAL)**
+- **Issue**: ADR promised frontend integration tests without acknowledging they were stretch goals
+- **Fix**: Updated ADR Section 3 to explicitly mark frontend tests as stretch goals with time constraint explanations
+
+### How I verified the fixes
+- [x] Frontend tests pass: `make test-frontend` works (2/2 tests passing)
+- [x] All backend tests still pass: `make test-backend` (all tests passing)
+- [x] Contract tests work: `make test-contract` (no broken script references)
+- [x] Clean target works: `make clean` removes all artifacts including coverage.html
+- [x] ADR accurately reflects implementation (no false promises)
+- [x] Documentation updated to explain scope decisions and time constraints
+
+### Notes / Edits I made
+- **ADR ALIGNMENT**: Updated test strategy to match reality - frontend tests marked as stretch goals
+

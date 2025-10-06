@@ -50,11 +50,11 @@ Use a **layered test strategy**:
 ### Test types & investment (what *you* will build)
 
 - **Unit tests (high investment)**
-  - Frontend: test `services/api.ts` (headers, JSON parsing, error mapping) and validation utilities.
-  - Backend (nice-to-have): handlers return correct status codes (200/201/204/400/404/409) and enforce uniqueness.
+  - Frontend: **[Stretch goal - minimal implementation]** Basic tests for `services/api.ts` to demonstrate frontend testing capability. Full component testing deferred due to time constraints.
+  - Backend: handlers return correct status codes (200/201/204/400/404/409) and enforce uniqueness.
 - **Integration tests (medium-high)**
   - **API contract tests:** call real handlers and validate responses match OpenAPI for each verb on `/api/crew`. Cover success and key errors.
-  - **Frontend integration (component-level):** render `CrewList` and `CrewForm` with a **mocked API layer** to verify loading/empty/error and submit flows.
+  - **Frontend integration (component-level):** **[Deferred due to time constraints]** Render `CrewList` and `CrewForm` with a **mocked API layer** to verify loading/empty/error and submit flows. This would be prioritized in a real project but is a stretch goal for this assessment.
 - **E2E tests (small count, but real value)**
   - 4–6 Playwright specs that execute the real flows against a real backend instance.
   - Optional low-churn visual snapshots for sanity (list header, empty state).
