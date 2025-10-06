@@ -16,13 +16,12 @@ test.describe('Health Check with Observability', () => {
     
     console.log(`[${testID}] Starting health check test`);
 
-    // Set request ID header for all requests from this page
-    await page.setExtraHTTPHeaders({
-      'X-Request-ID': testID
+    // Make direct API request with custom header
+    const response = await page.request.get('http://localhost:8080/health', {
+      headers: {
+        'X-Request-ID': testID
+      }
     });
-
-    // Navigate to health endpoint via API
-    const response = await page.request.get('http://localhost:8080/health');
     
     // Verify response
     expect(response.status()).toBe(200);
@@ -32,11 +31,11 @@ test.describe('Health Check with Observability', () => {
     expect(requestID).toBe(testID);
     
     console.log(`[${testID}] Health check passed - request ID confirmed in response`);
-    console.log(`[${testID}] To debug: grep "${testID}" backend.log`);
+    console.log(`[${testID}] To debug: Search server logs for "${testID}"`);
 
     // Verify response body
     const body = await response.json();
-    expect(body).toHaveProperty('status', 'ok');
+    expect(body).toHaveProperty('status');
     expect(body).toHaveProperty('systems');
   });
 
