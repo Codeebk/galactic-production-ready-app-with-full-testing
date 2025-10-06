@@ -20,9 +20,6 @@ func NewCrewHandler(store *datastore.Store) *CrewHandler {
 }
 
 func (h *CrewHandler) GetCrew(c *gin.Context) {
-	requestID := middleware.GetRequestID(c)
-	log.Printf("[%s] Retrieving all crew members", requestID)
-	
 	crew := h.store.GetAllCrew()
 	c.JSON(http.StatusOK, gin.H{
 		"data":   crew,
@@ -33,8 +30,6 @@ func (h *CrewHandler) GetCrew(c *gin.Context) {
 
 func (h *CrewHandler) GetCrewMember(c *gin.Context) {
 	id := c.Param("id")
-	requestID := middleware.GetRequestID(c)
-	log.Printf("[%s] Retrieving crew member: %s", requestID, id)
 
 	crewMember, err := h.store.GetCrewByID(id)
 	if err != nil {
@@ -102,8 +97,6 @@ func (h *CrewHandler) CreateCrewMember(c *gin.Context) {
 
 func (h *CrewHandler) UpdateCrewMember(c *gin.Context) {
 	id := c.Param("id")
-	requestID := middleware.GetRequestID(c)
-	log.Printf("[%s] Updating crew member: %s", requestID, id)
 
 	var req models.UpdateCrewRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
