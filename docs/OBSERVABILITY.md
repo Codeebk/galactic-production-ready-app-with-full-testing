@@ -42,8 +42,8 @@ await page.setExtraHTTPHeaders({
   'X-Request-ID': testID
 });
 
-// Later, search backend logs for this exact ID
-// Logs will show: [550e8400-...] Creating crew member: test@example.com
+// Later, search backend stdout logs for this exact ID
+// Terminal output will show: [550e8400-...] Creating crew member: test@example.com
 ```
 
 ---
@@ -62,7 +62,7 @@ const testCrewID = `test-${timestamp}@test.starfleet.space`;
 ```
 
 **Why this helps:**
-- Instant log filtering: `grep "test-1696444800000" backend.log`
+- Instant log filtering: search terminal output for "test-1696444800000"
 - No confusion with real data
 - Timestamp tells you when test ran
 
@@ -84,7 +84,7 @@ Error: expected 200, got 500
   Test Data: test-1696444800000@test.starfleet.space
   
   Debugging:
-  1. Check backend logs: grep "550e8400" backend.log
+  1. Check backend terminal output for "550e8400" (CreateCrew/DeleteCrew only)
   2. View screenshot: test-results/crew-create-failure-1.png
   3. Check trace: playwright-report/trace.zip
 ```
@@ -106,15 +106,16 @@ open playwright-report/    # HTML report with traces
 
 **3. Correlate with backend logs:**
 ```bash
-# Find request by ID (works for CreateCrew and DeleteCrew operations)
-grep "550e8400" backend.log
+# Note: Request ID logging is implemented in CreateCrew and DeleteCrew handlers only.
+# For other operations, use Gin's default access logs.
 
-# Example output:
+# Search terminal output for request ID
+# Example output (CreateCrew):
 # [550e8400-e29b-41d4-a716-446655440000] Creating crew member: test@example.com
 # [550e8400-e29b-41d4-a716-446655440000] Successfully created crew member: test@example.com (ID: abc-123)
 
-# Find by test data
-grep "test-1696444800000" backend.log
+# Or search by test data
+# Look for "test-1696444800000" in backend terminal output
 ```
 
 **4. Inspect the trace** (E2E only):
@@ -200,7 +201,7 @@ const uniqueID = `test-${Date.now()}@test.starfleet.space`;
 | Symptom | Likely Cause | How to Debug |
 |---------|--------------|--------------|
 | "Test passed locally, failed in CI" | Timing/environment | Check trace for slow network, enable `trace: 'on'` |
-| "Can't find why API returned 500" | Missing request correlation | Add `X-Request-ID`, grep backend logs |
+| "Can't find why API returned 500" | Missing request correlation | Add `X-Request-ID`, check terminal logs |
 | "Test failed but screenshot shows success" | Race condition | Check trace timeline, add explicit waits |
 | "Error message just says 'Failed'" | Poor error handling | Improve error messages with context |
 
@@ -212,7 +213,7 @@ const uniqueID = `test-${Date.now()}@test.starfleet.space`;
 
 **Step 1: Check test output**
 ```
-✗ tests/e2e/crew.create.spec.ts:15:1 › Recruiting crew member with valid data
+✗ e2e/crew.create.spec.ts:15:1 › Recruiting crew member with valid data
   Expected: 201 Created
   Received: 500 Internal Server Error
   Request ID: 550e8400-e29b-41d4-a716-446655440000
@@ -225,12 +226,12 @@ open test-results/crew-create-chromium/test-failed-1.png
 # Shows error modal on screen
 ```
 
-**Step 3: Check backend logs**
+**Step 3: Check backend terminal output**
 ```bash
-grep "550e8400" backend.log
-# Example output:
+# Search terminal output for request ID
+# Example output (from CreateCrew handler):
 # [550e8400-...] Creating crew member: test-1696444800000@test.starfleet.space
-# [550e8400-...] ERROR: Failed to create crew member: duplicate comm_id
+# [550e8400-...] Crew member already exists: test-1696444800000@test.starfleet.space
 ```
 
 **Step 4: View trace for full context**
@@ -242,12 +243,3 @@ npx playwright show-trace test-results/trace.zip
 
 **Root cause found:** Database connection issue  
 **Time to triage:** < 2 minutes ✅
-
----
-
-## 📚 Further Reading
-
-- [Playwright Trace Viewer](https://playwright.dev/docs/trace-viewer)
-- [Gin Logging](https://gin-gonic.com/docs/examples/custom-log-file/)
-- [Go Testing Best Practices](https://go.dev/doc/tutorial/add-a-test)
-- Our test factory docs: `backend/internal/testfactory/README.md`

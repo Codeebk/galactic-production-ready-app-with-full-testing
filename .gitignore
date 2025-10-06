@@ -9,6 +9,7 @@
 cover.out
 cover.txt
 coverage.out
+coverage.html
 *_coverage.out
 backend/bin/
 

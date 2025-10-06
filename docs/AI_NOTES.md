@@ -33,10 +33,10 @@ This document includes notes for each section (1-8) of the core requirements.
 
 
 ### What I used AI for
-- This is where I implemented the use of an AI agent in my editor running Claude Sonnet 3.7. This actually did a lot of the heavy lifting with creating test files, boiler plates, and even formatting and writing the tests that I requested. Having never written tests for a Go backend this proved very useful because I did not have to learn any new syntax. I just used my knowledge of the general way unit tests work.
+- I implemented the use of an AI agent in my editor running Claude Sonnet 3.7. This helped with creating test files, boiler plates, and even formatting and writing the tests that I requested. Having never written tests for a Go backend this proved very useful because I did not have to learn any new syntax. I just used my knowledge of the general way unit tests work.
 
 ### Prompts / Seeds I gave
-- Initial prompt surveying the entire repo structure and requesting implementation of a comprehensive test suite following my ADR guidelines (exact prompt availible upon request)
+- Initial prompt surveying the entire repo structure and requesting implementation of a comprehensive test suite following my ADR guidelines
 - Follow-up prompts to fix issues with the tests like hanging tests and package declarations
 - To avoid monkey patching in favor of dependency injection, asked for a replacement. 
 - Requested help with Go-specific test patterns like table tests and httptest for API endpoint validation
@@ -202,7 +202,7 @@ This document includes notes for each section (1-8) of the core requirements.
 - **REMOVED:** Verbose explanations, academic references, over-engineered retry framework proposals.
 - **KEPT:** Concrete code examples, retry justification, verification command, pre-commit checklist.
 
-## Section: 7. Observability & Debuggability ✅
+## Section: 7. Observability & Debuggability 
 
 
 ### What I used AI for
@@ -233,17 +233,91 @@ This document includes notes for each section (1-8) of the core requirements.
 - **DOCUMENTATION HONESTY:** Updated docs to accurately reflect which handlers log request IDs (CreateCrew, DeleteCrew) vs which use default Gin logger (others). No fake examples.
 - **TRADE-OFF:** Could add request ID to all handlers and configure Gin's logger formatter, but kept scope minimal for assessment timing (20-30 min). Demonstrated the pattern in 2 handlers as proof of concept.
 
-## Section: 8. AI Tooling & Safety
+## Section: 8. AI Tooling & Safety 
 
 
 ### What I used AI for
-- TBD
+- **Meta-Analysis**: Used AI (Claude Sonnet 3.7 in VS Code) throughout all 7 previous steps to accelerate development
+- **Code Generation**: Generated test frameworks, middleware, factories, and configuration files
+- **Edge Case Discovery**: AI helped identify missing error cases (e.g., duplicate comm_id handling, context timeouts)
+- **Refactoring**: AI suggested design patterns (Clock interface, factory pattern, fluent builders)
+- **Documentation**: AI drafted ADRs, setup guides, and technical documentation
+- **Debugging**: AI helped diagnose file corruption, race conditions, and test failures
 
 ### Prompts / Seeds I gave
-- TBD
+**Throughout this assessment, I used these AI interaction patterns:**
+
+1. **Contextual Prompts**: Provided full repo structure and constraints before requesting implementations
+2. **Iterative Refinement**: "Fix the race condition in idempotency tracking" → AI adds mutex
+3. **Constraint-Based**: "Use dependency injection instead of monkey patching for time mocking"
+4. **Verification-Driven**: "Run tests and show me the failures" → AI debugs based on actual output
+5. **Quality Gates**: "Do a brutal code review, don't be nice" → AI finds critical issues (missing logging, fake docs)
+
+**Specific AI Tool Configuration:**
+- **Model**: Claude Sonnet 3.7 (via GitHub Copilot in VS Code)
+- **Context**: Full workspace access, file reading, terminal execution
+- **Verification**: Always ran tests after AI-generated code, manually reviewed all changes
 
 ### How I verified the AI output
-- [] TBD
+**Verification Strategy Applied to ALL AI-Generated Code:**
+
+- [x] **Compilation Check**: Ensured all Go code compiles without errors (`go build`, `go vet`)
+- [x] **Test Execution**: Ran full test suite after every AI change (`make test`, `make test-backend`)
+- [x] **Race Detection**: Validated thread safety with `go test -race ./...`
+- [x] **Manual Code Review**: Read AI-generated code before accepting
+- [x] **Behavioral Testing**: Manually tested features in browser/API to verify correctness
+- [x] **Documentation Accuracy**: Cross-referenced AI docs with actual implementation (caught fake examples in Step 7)
+- [x] **Integration Testing**: Verified AI changes didn't break existing functionality
+
+**Red Flags That Triggered Manual Fixes:**
+- AI hallucinated log examples that didn't match code → Fixed in Step 7
+- AI used string length check instead of UUID parsing → Fixed UUID validation
+- AI created file corruption during multi-replace → Manually fixed imports
+- AI suggested monkey patching → Rejected for dependency injection
+
+### Privacy & Safety Safeguards
+
+**Data Privacy:**
+-  **No Sensitive Data**: Codebase uses only synthetic/test data (starfleet emails, fake crew names)
+-  **No Secrets**: No API keys, tokens, or credentials in code or prompts
+-  **Public Repo Safe**: All code can be safely committed to public repositories
+-  **No PII**: Test data contains no personally identifiable information
+
+**AI Safety Practices:**
+-  **Verification Required**: Never merged AI code without testing and manual review
+-  **Incremental Changes**: Used AI for small, testable changes rather than large rewrites
+-  **Rollback Ready**: Git commits after each step enable easy rollback if AI introduces bugs
+-  **Test Coverage**: AI-generated code is always covered by tests to catch regressions
+-  **Code Ownership**: Understood all AI-generated code before accepting (no blind trust)
+
+**Known AI Limitations Encountered:**
+1. **Can't See UI**: AI doesn't know actual DOM structure → Manual verification required (Step 4 locator fixes)
+2. **Optimistic Documentation**: AI tends to document ideal state, not actual state → Brutal reviews needed (Step 7)
+3. **File Corruption Risk**: Multi-file edits can corrupt imports → Single-file edits safer
+4. **Pattern Over-Application**: AI loves design patterns even when simple code is better → Push back on complexity
 
 ### Notes / Edits I made
-- TBD
+
+This assessment demonstrates a **trust-but-verify** approach to AI tooling:
+
+- **What AI Did Well:**
+  - Generated boilerplate code (test files, factories, middleware) significantly faster than manual coding
+  - Suggested Go idioms I didn't know (table-driven tests, httptest patterns)
+  - Identified edge cases I missed (context timeouts, race conditions)
+  - Formatted documentation consistently
+  
+- **What Required Human Oversight:**
+  - Architectural decisions (Clock interface vs monkey patching, OpenAPI vs Pact)
+  - Quality standards (code review revealed missing logging)
+  - UI verification (AI can't see rendered frontend)
+  - Naming clarity (renamed vague function names)
+  - Scope control (prevented over-engineering)
+
+**Would I Use AI Differently Next Time?**
+- Request smaller, more atomic changes to avoid file corruption
+- Do brutal code reviews earlier to catch fake documentation
+- Won't blindly trust AI-generated tests without running them
+- Won't skip manual verification of AI-generated documentation
+
+**Privacy Note:**
+This entire codebase uses synthetic data only. No company secrets, real user data, or proprietary algorithms were shared with AI during this assessment.

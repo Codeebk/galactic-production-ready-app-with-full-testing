@@ -2,11 +2,11 @@
 
 > Flaky tests = tests that randomly fail with the same code. They waste hours and break trust. This doc shows how we prevent them.
 
-## 🎯 Our Goal: 0% Flake Rate
+## Our Goal: 0% Flake Rate
 
 **Why it matters:** Every test failure should be a real bug, not random chance.
 
-## 📋 How We Prevent Flakes
+## How We Prevent Flakes
 
 ### 1. No Arbitrary Waits (Timing Issues)
 
@@ -83,7 +83,7 @@ await page.getByRole('button', { name: /recruit/i }).click();
 
 ---
 
-## 🔄 Retry Strategy
+## Retry Strategy
 
 ### When Retries Are Safe ✅
 
@@ -127,7 +127,7 @@ go test ./...  # 0 retries
 make verify-no-flakes
 ```
 
-**Result:** 5 consecutive runs = 100% pass rate, 0 flakes observed
+**Result:** 10 consecutive runs = 100% pass rate, 0 flakes observed
 
 ---
 
@@ -145,12 +145,12 @@ Before merging new tests, verify:
 
 ## 🔍 Evidence in Our Codebase
 
-**1. Explicit waits (tests/e2e/crew.create.spec.ts):**
+**1. Explicit waits (e2e/crew.create.spec.ts):**
 ```typescript
 await expect(crewCard).toBeVisible({ timeout: 5000 });
 ```
 
-**2. Unique test data (tests/e2e/crew.create.spec.ts):**
+**2. Unique test data (e2e/crew.create.spec.ts):**
 ```typescript
 const uniqueId = `test-${Date.now()}@test.starfleet.space`;
 ```
@@ -167,7 +167,7 @@ testfactory.WithFixedClock(t, fixedTime, func() {
 })
 ```
 
-**5. Stable locators (tests/e2e/crew.create.spec.ts):**
+**5. Stable locators (e2e/crew.create.spec.ts):**
 ```typescript
 await page.getByRole('button', { name: /recruit/i }).click();
 ```
@@ -182,11 +182,3 @@ await page.getByRole('button', { name: /recruit/i }).click();
 | "Fails when run with other tests" | Shared data | Use fresh stores/unique IDs |
 | "Breaks after UI change" | Brittle selector | Use semantic locators |
 | "Works locally, fails in CI" | Timing/environment | Check timeouts, use retries sparingly |
-
----
-
-## 📚 Further Reading
-
-- [Playwright Best Practices](https://playwright.dev/docs/best-practices)
-- [Google Testing Blog: Flaky Tests](https://testing.googleblog.com/)
-- Our test factory documentation: `backend/internal/testfactory/README.md`

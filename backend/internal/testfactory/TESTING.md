@@ -1,144 +1,100 @@
 # Test Factory Package
 
-This package provides utilities for creating deterministic test data and managing test stores.
+Test data builders and helpers for deterministic, isolated Go tests.
 
 ## Quick Start
 
 ```go
 import "my-app/internal/testfactory"
 
-// Create a crew member with defaults
+// Create crew member with defaults + unique ID
 member := testfactory.QuickCrewMember()
 
-// Create a test store with specific data
-members := testfactory.SampleCrewMembers(5)
-store, _ := testfactory.StoreWithCrew(members)
-```
+// Create crew member with specific comm_id
+member := testfactory.CrewMemberWithCommID("kirk@starfleet.space")
 
-## 📦 What's Inside
-
-### 1. Crew Member Factory (fluent builder)
-
-Create test crew members with automatic unique IDs:
-
-```go
-// Simple: Just give me a valid crew member
-member := testfactory.QuickCrewMember()
-// Result: test-1@test.starfleet.space with auto-generated name
-
-// Specific: I need a particular comm ID
-member := testfactory.CrewMemberWithCommID("specific@example.com")
-
-// Custom: I want full control
+// Build custom crew member
 member := testfactory.NewCrewMemberBuilder().
     WithName("Captain Kirk").
     WithRank("Captain").
     WithShip("USS Enterprise").
-    WithSector("Alpha-1").
     Build()
-```
 
-### 2. Store Helpers
-
-Manage test store state easily:
-
-```go
-// Empty store (no seed data)
+// Create test stores
 store := testfactory.EmptyStore()
-
-// Store with exactly one member
 store := testfactory.SingleMemberStore()
-
-// Store with specific crew
-members := testfactory.SampleCrewMembers(10)
-store, err := testfactory.StoreWithCrew(members)
-
-// Clear existing store (idempotent)
-testfactory.ClearStore(store)
-testfactory.ClearStore(store) // Safe to call multiple times
+store, _ := testfactory.StoreWithCrew([]models.CrewMember{member1, member2})
 ```
 
-### 3. Deterministic Testing
+## Key Components
 
-Control timestamps for reproducible tests:
+### CrewMemberBuilder (Builder Pattern)
+- **Fluent API** for building test crew members
+- **Automatic unique IDs** via counter (test-1@, test-2@, etc.)
+- **Deterministic timestamps** when using WithFixedClock()
+- **Customizable fields** via With* methods
 
+### Store Helpers
+- `EmptyStore()` - Clean store with no members
+- `SingleMemberStore()` - Store with one crew member
+- `StoreWithCrew(members)` - Store pre-populated with specific crew
+- `ClearStore(store)` - Remove all members from store
+- `PopulateStore(store, count)` - Add N random members to store
+
+### Test Isolation Utilities
+- `WithFixedClock(t, fixedTime, testFunc)` - Run test with frozen time
+- `QuickCrewMember()` - Get valid crew member instantly
+- `SampleCrewMembers(count)` - Generate N diverse crew members
+
+## Why Use This?
+
+✅ **Deterministic** - Same input = same output (no random UUIDs in tests)  
+✅ **Isolated** - Each test gets fresh data, no leakage between tests  
+✅ **DRY** - Build crew members without repetitive setup code  
+✅ **Readable** - `QuickCrewMember()` is clearer than copying 5 lines everywhere  
+✅ **Fast** - Pre-built helpers = faster test writing
+
+## Examples
+
+### Test with Unique Crew Members
 ```go
 func TestSomething(t *testing.T) {
-    // Fix the clock for this test
-    fixedTime := time.Date(2025, 10, 4, 12, 0, 0, 0, time.UTC)
-    restore := testfactory.WithFixedClock(fixedTime)
-    defer restore() // Restore real clock when done
+    // Each test run gets unique comm_ids (test-1@, test-2@)
+    member1 := testfactory.QuickCrewMember()
+    member2 := testfactory.QuickCrewMember()
+    // No collisions, tests can run in parallel
+}
+```
+
+### Test with Deterministic Time
+```go
+func TestTimestamps(t *testing.T) {
+    fixedTime := time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC)
     
-    // All crew members created now have fixedTime timestamps
-    member := testfactory.QuickCrewMember()
-    assert.Equal(t, fixedTime, member.Enlisted)
+    testfactory.WithFixedClock(t, fixedTime, func() {
+        member := testfactory.QuickCrewMember()
+        assert.Equal(t, fixedTime, member.CreatedAt)
+    })
 }
 ```
 
-## 🎯 Why Use This Package?
-
-### ✅ Unique IDs Automatically
-No more test failures from duplicate comm IDs! Each call to the builder increments an atomic counter:
-
+### Test with Pre-Populated Store
 ```go
-member1 := testfactory.QuickCrewMember() // test-1@test.starfleet.space
-member2 := testfactory.QuickCrewMember() // test-2@test.starfleet.space
-member3 := testfactory.QuickCrewMember() // test-3@test.starfleet.space
-```
-
-### ✅ Readable Tests
-Fluent API makes tests self-documenting:
-
-```go
-// ❌ Hard to read
-m := models.NewCrewMember("Test", "test@space.com", "Ensign", "USS Test", "A-1")
-
-// ✅ Clear intent
-member := testfactory.NewCrewMemberBuilder().
-    WithName("Test").
-    WithRank("Ensign").
-    Build()
-```
-
-### ✅ Test Isolation
-Each test gets an independent store:
-
-```go
-func TestCreate(t *testing.T) {
-    store := testfactory.EmptyStore() // Fresh store, no interference
-    // ... your test
-}
-
-func TestUpdate(t *testing.T) {
-    store := testfactory.SingleMemberStore() // Independent from TestCreate
-    // ... your test
+func TestListCrew(t *testing.T) {
+    members := testfactory.SampleCrewMembers(5)
+    store, _ := testfactory.StoreWithCrew(members)
+    
+    result := store.GetAllCrew()
+    assert.Len(t, result, 5)
 }
 ```
 
-### ✅ Deterministic Results
-Same inputs = same outputs, every time:
+## HTTP Test Helpers
 
-```go
-// Without fixed clock: timestamps vary ❌
-member1 := models.NewCrewMember(...)
-member2 := models.NewCrewMember(...)
-// member1.Enlisted != member2.Enlisted
+- `MakeJSONRequest(method, url, body)` - Create HTTP request with JSON body
+- `AssertJSONResponse(t, recorder, expectedStatus, target)` - Validate JSON response
 
-// With fixed clock: timestamps identical ✅
-fixedTime := time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC)
-restore := testfactory.WithFixedClock(fixedTime)
-defer restore()
-
-member1 := testfactory.QuickCrewMember()
-member2 := testfactory.QuickCrewMember()
-// member1.Enlisted == member2.Enlisted == fixedTime
-```
-
-## 📚 Complete API Reference
-
-### Factory Functions
-
-| Function | Purpose | Example |
+See `/docs/adr/0001-test-strategy-and-systems-thinking.md` for the overall test strategy and philosophy.
 |----------|---------|---------|
 | `QuickCrewMember()` | Create with auto-generated fields | `member := testfactory.QuickCrewMember()` |
 | `CrewMemberWithCommID(id)` | Create with specific comm ID | `member := testfactory.CrewMemberWithCommID("test@example.com")` |
