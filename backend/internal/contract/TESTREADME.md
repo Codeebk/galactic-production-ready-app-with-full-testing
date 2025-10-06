@@ -1,32 +1,62 @@
-````markdown
+# API Contract Testing````markdown
+
 # API Contract Testing
+
+Validates API responses against the OpenAPI specification in `/api/openapi.yaml`.
 
 This directory contains the validation utility and tests that verify our API implementation conforms to the OpenAPI specification defined in `/api/openapi.yaml`.
 
+## Running Tests
+
 ## Overview
 
-Contract testing ensures that our API implementation matches the defined contract (OpenAPI spec).
-This helps detect breaking changes and ensures consistent API behavior between backend and frontend.
+```bash
 
-## Project Structure
+make test-contractContract testing ensures that our API implementation matches the defined contract (OpenAPI spec).
 
-The contract testing implementation is organized as follows:
+```This helps detect breaking changes and ensures consistent API behavior between backend and frontend.
 
-- **contract/**: Contains the core validation utility
-  - **validator.go**: Schema validator for validating responses against OpenAPI schema
+
+
+Or directly:## Project Structure
+
+
+
+```bashThe contract testing implementation is organized as follows:
+
+cd backend
+
+go test -v ./internal/contracttest- **contract/**: Contains the core validation utility
+
+```  - **validator.go**: Schema validator for validating responses against OpenAPI schema
+
   - **middleware.go**: Optional middleware for runtime validation during development
 
+## How It Works
+
 - **contracttest/**: Contains the actual test implementations
-  - **contract_test.go**: Main contract tests that verify endpoints against the OpenAPI schema
-  - **debug_test.go**: Simpler tests used for debugging and isolating issues
 
-## Key Components
+- **validator.go**: Validates HTTP requests/responses against OpenAPI schema using kin-openapi  - **contract_test.go**: Main contract tests that verify endpoints against the OpenAPI schema
 
-1. **Schema Validator**: Validates requests and responses against OpenAPI schemas
-2. **Contract Tests**: Test cases that exercise endpoints and validate responses
-3. **Validation Middleware**: Optional middleware for real-time validation during development
+- **contracttest/contract_test.go**: Tests that verify real API endpoints match the OpenAPI contract  - **debug_test.go**: Simpler tests used for debugging and isolating issues
+
+
+
+## What Gets Tested## Key Components
+
+
+
+- Response status codes match specification1. **Schema Validator**: Validates requests and responses against OpenAPI schemas
+
+- Response bodies conform to defined schemas2. **Contract Tests**: Test cases that exercise endpoints and validate responses
+
+- Error responses have correct structure3. **Validation Middleware**: Optional middleware for real-time validation during development
+
+- All CRUD operations work as documented
 
 ## Running Tests
+
+See ADR-0001 for the overall testing strategy.
 
 Run contract tests with:
 
