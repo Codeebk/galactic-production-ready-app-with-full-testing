@@ -147,10 +147,10 @@ npx playwright show-report  # view the HTML report
 ## Spec skeletons to create
 
 ~~~
-tests/e2e/crew.list.spec.ts
-tests/e2e/crew.create.spec.ts
-tests/e2e/crew.update.spec.ts
-tests/e2e/crew.delete.spec.ts
+e2e/crew.list.spec.ts
+e2e/crew.create.spec.ts
+e2e/crew.update.spec.ts
+e2e/crew.delete.spec.ts
 ~~~
 
 ---

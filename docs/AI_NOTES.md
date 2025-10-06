@@ -1,11 +1,5 @@
 # AI_NOTES
-This document includ## Section: 2. Backend (Go) Testing Mastery
-
-
-### What I used AI for
-- Used AI agent (Claude Sonnet 3.7 in VS Code) to generate test files, boilerplate code, and test implementations
-- Leveraged AI to learn Go test patterns without manually studying syntax
-- Generated table-driven tests and httptest-based API validation teststes for each section (1-8) of the core requirements.
+This document includes notes for each section (1-8) of the core requirements.
 
 ## Section: 1. Test Strategy & Systems Thinking (ADR-0001)
 

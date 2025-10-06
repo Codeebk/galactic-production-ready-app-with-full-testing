@@ -166,7 +166,7 @@ galactic-crew-management-cdumfh/
 │   │   ├── services/     # API client
 │   │   └── types/        # TypeScript types
 │   └── package.json
-├── tests/e2e/            # Playwright E2E tests 🆕
+├── e2e/                  # Playwright E2E tests 🆕
 ├── api/openapi.yaml      # API specification
 ├── scripts/              # Setup and utility scripts 🆕
 │   ├── setup.sh          # Idempotent setup
@@ -279,10 +279,10 @@ make dev          # Start fresh
 
 ## 📚 Additional Documentation
 
-- **Test Strategy**: See `ADR-0001-test-strategy-and-systems-thinking.md`
-- **AI Usage**: See `AI_NOTES.md` for AI tool documentation
-- **E2E Tests**: See `tests/e2e/README.md` for E2E testing guide
-- **Test Factories**: See `backend/internal/testfactory/README.md` for test data utilities
+- **Test Strategy**: See `docs/adr/0001-test-strategy-and-systems-thinking.md`
+- **AI Usage**: See `docs/AI_NOTES.md` for AI tool documentation
+- **E2E Tests**: See `e2e/e2e/TESTING.md` for E2E testing guide
+- **Test Factories**: See `backend/internal/testfactory/TESTING.md` for test data utilities
 - **API Spec**: See `api/openapi.yaml` for complete API documentation
 - **Project Readme**: See `PROJECT_README.md` for original project documentation
 

@@ -213,7 +213,7 @@ const uniqueID = `test-${Date.now()}@test.starfleet.space`;
 
 **Step 1: Check test output**
 ```
-✗ tests/e2e/crew.create.spec.ts:15:1 › Recruiting crew member with valid data
+✗ e2e/crew.create.spec.ts:15:1 › Recruiting crew member with valid data
   Expected: 201 Created
   Received: 500 Internal Server Error
   Request ID: 550e8400-e29b-41d4-a716-446655440000

@@ -77,7 +77,7 @@ test-backend:
 test-contract:
 	@echo "Running contract tests..."
 	@echo "Installing contract test dependencies if needed..."
-	cd backend && bash scripts/install_contract_deps.sh
+	bash scripts/install-contract-deps.sh
 	cd backend && go test ./internal/contracttest -v
 
 test-backend-all: test-backend test-contract
