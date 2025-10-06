@@ -62,34 +62,52 @@ This document includes notes for each section (1-8) of the core requirements.
 - Created a contract testing framework that validates API responses against the OpenAPI specification
 - Designed a reusable schema validator utility using kin-openapi library to validate HTTP responses
 - Implemented comprehensive contract tests covering all API endpoints with proper status code validation
-- Fixed critical issues with error response formats and idempotent operations
-- Reorganized contract testing code into a more maintainable structure with separate packages
-- Created clear documentation explaining contract testing concepts
+- **Critical Fix**: AI agent performed brutal code review that identified contract tests were using fake handlers instead of the real API
+- Refactored contract tests to use the actual application router (`router.SetupRouter`) instead of mock handlers
+- Removed 230+ lines of redundant fake handler code that was testing nothing about the real API
+- Fixed duplicate test to properly test idempotency by creating the same crew member twice
+- Cleaned up build artifacts and unused code (middleware, installation scripts, debug tests)
 
 ### Prompts / Seeds I gave
 - Prompted for implementation of contract testing that validates against the `/api/openapi.yaml` schema
 - Specified that tests should check for correct HTTP status codes (200/201/204/400/404/409) as defined in the ADR
-- Requested specific test coverage for idempotency (DELETE should return 204 on first call, 404 on subsequent calls)
-- Asked for help fixing corrupted contract test file that had syntax errors
-- Requested guidance on best practices for thread-safe handling of deleted IDs for idempotency testing
+- Requested specific test coverage for idempotency (DELETE should return 204/404 behavior)
+- **"Perform a pre-merge code review on the step 3 work. Don't be nice."** - This triggered the critical discovery
+- **"Yes, fix all the issues"** - Initiated the comprehensive refactoring to use real handlers
 
 ### How I verified the AI output
-- [x] Fixed corrupted contract_test.go file and validated syntax with `go vet`
-- [x] Ran tests to ensure they pass consistently with `make test-contract`
-- [x] Verified that all API endpoints from the OpenAPI spec are properly tested
-- [x] Confirmed error responses include required "error" field in the JSON response
-- [x] Tested idempotent operations by executing DELETE requests multiple times
-- [x] Checked that schema validation correctly handles different response types
-- [x] Validated thread safety of the deleted IDs tracking with `-race` flag
+- [x] Confirmed contract tests now use `router.SetupRouter(store)` - the REAL application router
+- [x] All contract tests pass with actual API handlers (not mocks)
+- [x] Verified tests properly validate API responses against OpenAPI schema
+- [x] Confirmed duplicate creation test works with real datastore behavior (409 on second create with same email)
+- [x] Removed build artifacts committed to git (cover.out, coverage.out, etc.)
+- [x] Deleted fake timeout test that was re-introduced from Step 2
+- [x] Removed unused contract validation middleware
+- [x] Removed unnecessary installation script for dependencies
+- [x] All backend tests still pass: `go test ./...`
 
 ### Notes / Edits I made
-- **AI OMISSION:** AI didn't include error response validation. Added requirement that all error responses must have `"error"` field to match OpenAPI spec.
-- **RACE CONDITION FIX:** AI's initial idempotency tracking for DELETE wasn't thread-safe. Added mutex to prevent race conditions in concurrent tests.
-- **ARCHITECTURE DECISION:** Evaluated Pact for consumer-driven contracts vs OpenAPI validation. Chose OpenAPI because:
-  - Single-team project (no consumer/provider split)
-  - OpenAPI spec already exists and is source of truth
-  - Simpler tooling for this use case
-- **REASONING:** Pact is overkill for monorepo with single team. OpenAPI validation is sufficient and matches our existing workflow.
+- **Major Discovery**: Initial implementation had fake handlers in the test file that hardcoded responses for specific test emails like `"duplicate@starfleet.space"`. This was completely defeating the purpose of contract testing.
+- **Key Fix**: Replaced the entire `setupTestRouter()` function to use the real router:
+  ```go
+  // BEFORE (WRONG): 230+ lines of fake handlers
+  func setupTestRouter() (*gin.Engine, *datastore.Store) {
+      r := gin.New()
+      r.GET("/health", func(c *gin.Context) { /* fake handler */ })
+      // ... 230+ more lines of fake code
+  }
+  
+  // AFTER (CORRECT): 3 lines using real router
+  func setupTestRouter() (*gin.Engine, *datastore.Store) {
+      store := datastore.NewStore()
+      return router.SetupRouter(store), store
+  }
+  ```
+- This change reduced contract_test.go from 582 lines to 340 lines while actually testing the real API
+- Updated duplicate test to create the same crew member twice (using same `jsonData`) instead of hardcoded test email
+- Removed all references to deleted IDs tracking mutex (was only needed for fake handlers)
+- Added `.gitignore` before committing to prevent build artifacts
+- Contract testing now provides real confidence that API matches OpenAPI specification
 
 ## Section: 4. E2E Harness (Playwright)
 
